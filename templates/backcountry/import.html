@@ -1,0 +1,24 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% block content %}
+<section class="bc-shell">
+  <p><a href="{{ url_for('.editor') }}">Mountain catalogue</a></p>
+  <header class="bc-header"><h1>Import mountains</h1></header>
+  <p>Upload a UTF-8 CSV or Excel .xlsx file, up to 1 MiB and 500 rows. Use <code>source_id</code>, <code>name</code>, <code>latitude</code> and <code>longitude</code> columns. A workbook without reviewed source IDs can be previewed.</p>
+  {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="bc-card bc-form" method="post" enctype="multipart/form-data">
+    {{ csrf() }}
+    <label>File <input name="file" type="file" accept=".csv,.xlsx" required></label>
+    <label>Stable source key <input name="source" maxlength="80" value="{{ values.get('source', '') }}" required></label>
+    <label>Source and version <input name="provenance" maxlength="300" value="{{ values.get('provenance', '') }}" required></label>
+    <label>Licence or written reuse permission <input name="licence" maxlength="300" value="{{ values.get('licence', '') }}"></label>
+    <button class="bc-button" type="submit">Review import</button>
+  </form>
+  {% if recent %}
+  <section class="bc-card">
+    <h2>Recent imports</h2>
+    <ul>{% for batch in recent %}<li><a href="{{ url_for('.import_preview', batch_id=batch.id) }}">{{ batch.provenance }}</a> · {{ 'Applied' if batch.committed_at else 'Preview' }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

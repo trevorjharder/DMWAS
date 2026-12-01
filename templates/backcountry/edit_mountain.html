@@ -1,0 +1,113 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf, map_styles as map_css, map_scripts with context %}
+{% set editable = not mountain or mountain.status in ['draft', 'published', 'restricted'] %}
+{% block map_styles %}{% if editable %}{{ map_css() }}{% endif %}{% endblock %}
+{% macro current(key) %}{{ values.get(key, mountain|attr(key) if mountain and mountain|attr(key) is not none else '') }}{% endmacro %}
+{% macro alias_fields(alias=none) %}
+    <label>Alias <input name="name" maxlength="160" value="{{ alias.name if alias else '' }}" required></label>
+    <label>Source <input name="source" maxlength="250" value="{{ alias.source if alias else '' }}" required></label>
+    <label>Language <input name="language" maxlength="80" value="{{ alias.language or '' if alias else '' }}"></label>
+    <label>Nation <input name="nation" maxlength="120" value="{{ alias.nation or '' if alias else '' }}"></label>
+    <label>Private context or pronunciation <input name="context" maxlength="500" value="{{ alias.context or '' if alias else '' }}"></label>
+    <label class="bc-check"><input type="checkbox" name="confirm_public" value="yes" {% if alias and alias.public %}checked{% endif %}>Publication of this alias is authorized</label>
+{% endmacro %}
+{% block content %}
+<section class="bc-shell">
+  <p><a href="{{ url_for('.editor') }}">Mountain catalogue</a></p>
+  <header class="bc-header"><h1>{{ title }}</h1>
+    {% if mountain %}<p>{{ mountain.status|capitalize }} · {{ mountain.slug }}</p>{% endif %}
+  </header>
+  {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
+  {% if editable %}
+  <form method="post" class="bc-form bc-card">
+    {{ csrf() }}
+    {% if mountain %}<input type="hidden" name="version" value="{{ mountain.version }}">{% endif %}
+    <div class="bc-field-grid">
+      <label>Name <input name="name" maxlength="160" value="{{ current('name') }}" required></label>
+      <label>Range <input name="range_name" maxlength="120" value="{{ current('range_name') }}"></label>
+      <label>Latitude <input id="mountain-latitude" name="latitude" inputmode="decimal" value="{{ current('latitude') }}" required></label>
+      <label>Longitude <input id="mountain-longitude" name="longitude" inputmode="decimal" value="{{ current('longitude') }}" required></label>
+    </div>
+    <div>
+      <div id="mountain-editor-map" class="bc-map bc-map--editor" aria-label="District outline and draft coordinate picker"
+           data-boundary="{{ url_for('.editor_boundary') }}"></div>
+      <p id="mountain-editor-status" class="bc-muted" role="status">Enter coordinates directly or select a point on the district outline.</p>
+    </div>
+    <div class="bc-field-grid">
+      <label>Elevation (m) <input type="number" name="elevation_m" min="0" max="9000" step="any" value="{{ current('elevation_m') }}"></label>
+      <label>Prominence (m) <input type="number" name="prominence_m" min="0" max="9000" step="any" value="{{ current('prominence_m') }}"></label>
+      <label>Isolation (km) <input type="number" name="isolation_km" min="0" max="20000" step="any" value="{{ current('isolation_km') }}"></label>
+    </div>
+    <label>Overview <textarea name="description" rows="4" maxlength="4000">{{ current('description') }}</textarea></label>
+    <label>Access notes <textarea name="access_notes" rows="3" maxlength="2000">{{ current('access_notes') }}</textarea></label>
+    <label>Restrictions <textarea name="restrictions" rows="3" maxlength="2000">{{ current('restrictions') }}</textarea></label>
+    <label>Public source credit <input name="attribution" maxlength="300" value="{{ current('attribution') }}"></label>
+    {% set status = values.get('status', mountain.status if mountain else 'draft') %}
+    <label>Publication status
+      <select name="status">
+        {% for state in ['draft', 'restricted', 'published'] %}
+        <option value="{{ state }}" {% if state == status %}selected{% endif %}>{{ state|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="bc-check"><input type="checkbox" name="confirm_public" value="yes">The name, point location and public information are approved for publication</label>
+    <button type="submit" class="bc-button">Save mountain</button>
+  </form>
+  {% endif %}
+  {% if mountain and mountain.status != 'merged' %}
+  <section class="bc-card">
+    <h2>Record actions</h2>
+    <form method="post" action="{{ url_for('.change_status', mountain_id=mountain.id) }}">
+      {{ csrf() }}<input type="hidden" name="version" value="{{ mountain.version }}">
+      {% if mountain.status == 'archived' %}
+      <button name="action" value="restore" class="bc-secondary">Restore as draft</button>
+      {% else %}<button name="action" value="archive" class="bc-secondary">Archive mountain</button>{% endif %}
+    </form>
+    <form class="bc-form" method="post" action="{{ url_for('.merge_mountain', mountain_id=mountain.id) }}">
+      {{ csrf() }}<input type="hidden" name="version" value="{{ mountain.version }}">
+      <label>Merge into mountain with this slug <input name="target" maxlength="120" required></label>
+      <button type="submit" class="bc-secondary">Merge records</button>
+    </form>
+  </section>
+  {% elif mountain %}
+  <p>Merged into <a href="{{ url_for('.edit_mountain', mountain_id=mountain.merged_into_id) }}">the surviving record</a>.</p>
+  {% endif %}
+  {% if mountain and editable %}
+  <section class="bc-card">
+    <h2>Aliases</h2>
+    {% for alias in aliases %}
+    <details class="bc-detail">
+      <summary>{{ alias.name }} · {{ 'Published' if alias.public else 'Private' }}</summary>
+      <form class="bc-form" method="post" action="{{ url_for('.add_alias', mountain_id=mountain.id) }}">
+        {{ csrf() }}<input type="hidden" name="version" value="{{ mountain.version }}">
+        <input type="hidden" name="alias_id" value="{{ alias.id }}">
+        {{ alias_fields(alias) }}
+        <button type="submit" class="bc-secondary">Save alias</button>
+      </form>
+    </details>
+    {% endfor %}
+    <details class="bc-detail">
+      <summary>Add an alias</summary>
+      <form class="bc-form" method="post" action="{{ url_for('.add_alias', mountain_id=mountain.id) }}">
+        {{ csrf() }}<input type="hidden" name="version" value="{{ mountain.version }}">
+        {{ alias_fields() }}
+        <button type="submit" class="bc-secondary">Add alias</button>
+      </form>
+    </details>
+  </section>
+  {% endif %}
+  {% if sources %}
+  <section class="bc-card">
+    <h2>Source records</h2>
+    <ul>{% for source, batch in sources %}<li>{{ source.source }} / {{ source.source_id }} · {{ batch.provenance }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+  {% if history %}
+  <section class="bc-card">
+    <h2>Recent history</h2>
+    <ul>{% for entry in history %}<li>{{ entry.created_at.strftime('%Y-%m-%d') }} · {{ entry.action|replace('_', ' ') }}</li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if editable %}{{ map_scripts() }}{% endif %}{% endblock %}

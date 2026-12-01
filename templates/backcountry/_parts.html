@@ -1,0 +1,26 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+{%- endmacro %}
+
+{% macro facts(mountain) -%}
+<dl class="bc-facts">
+  {% if mountain.elevation_m is not none %}<div><dt>Elevation</dt><dd>{{ '%g'|format(mountain.elevation_m) }} m</dd></div>{% endif %}
+  {% if mountain.prominence_m is not none %}<div><dt>Prominence</dt><dd>{{ '%g'|format(mountain.prominence_m) }} m</dd></div>{% endif %}
+  {% if mountain.isolation_km is not none %}<div><dt>Isolation</dt><dd>{{ '%g'|format(mountain.isolation_km) }} km</dd></div>{% endif %}
+  {% if mountain.range_name %}<div><dt>Range</dt><dd>{{ mountain.range_name }}</dd></div>{% endif %}
+</dl>
+{%- endmacro %}
+
+{% macro map_styles(clusters=false) -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% if clusters %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.markercluster/MarkerCluster.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.markercluster/MarkerCluster.Default.css') }}">
+{% endif %}
+{%- endmacro %}
+
+{% macro map_scripts(clusters=false) -%}
+<script defer src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+{% if clusters %}<script defer src="{{ url_for('static', filename='vendor/leaflet.markercluster/leaflet.markercluster.js') }}"></script>{% endif %}
+<script defer src="{{ url_for('static', filename='backcountry.js') }}"></script>
+{%- endmacro %}

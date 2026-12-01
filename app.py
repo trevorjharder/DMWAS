@@ -38,6 +38,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from activities import register_activities
+from backcountry.routes import bp as backcountry_blueprint
 from activity_models import anonymize_activity_member
 from extensions import db
 from messaging_models import MessagePair
@@ -645,6 +646,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
             "ACTIVITY_REGISTRATION_ENABLED", not _is_deployed_environment()
         ),
         ACTIVITY_ACTIONS_PER_MINUTE=30,
+        BACKCOUNTRY_GEOGRAPHIC_ENABLED=_environment_flag("BACKCOUNTRY_GEOGRAPHIC_ENABLED", False),
         MAX_CONTENT_LENGTH=4 * 1024 * 1024,
         DIRECTORY_REQUESTS_PER_MINUTE=60,
         COMMUNITY_MESSAGING_ENABLED=_environment_flag(
@@ -685,6 +687,8 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
 
     @app.before_request
     def protect_post_requests() -> None:
+        if request.blueprint == "backcountry" and not app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"]:
+            abort(404)
         if request.method != "POST":
             return
         if request.blueprint == "messaging":
@@ -769,7 +773,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        if (request.blueprint in {"activities", "registrations", "messaging"}
+        if (request.blueprint in {"activities", "registrations", "messaging", "backcountry"}
                 or request.path.startswith(("/member", "/api/community", "/admin/community"))):
             response.headers["Cache-Control"] = "private, no-store"
             response.vary.add("Cookie")
@@ -2083,6 +2087,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
             raise click.ClickException("That email address already has an account.") from error
         click.echo("Administrator account created.")
 
+    app.register_blueprint(backcountry_blueprint)
     register_activities(app, User=User, CommunityProfile=CommunityProfile, MembershipDetails=MembershipDetails,
                         MembershipTerm=MembershipTerm, login_required=login_required,
                         admin_required=admin_required)

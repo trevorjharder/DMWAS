@@ -1,0 +1,213 @@
+(() => {
+  "use strict";
+
+  const districtStyle = { color: "#1b5852", weight: 2, fill: false, interactive: false };
+  const districtCentre = [50.8, -126.95];
+  const terrainService = "https://datacube.services.geo.ca/ows/mrdem";
+  const copyright = '<a href="https://open.canada.ca/en/open-government-licence-canada/">Natural Resources Canada</a>';
+  const districtCredit = '<a href="https://open.canada.ca/data/en/dataset/d1aff64e-dbfe-45a6-af97-582b7f6418b9">Province of British Columbia</a>';
+
+  async function get(origin, signal) {
+    const response = await fetch(origin, { signal, credentials: "same-origin" });
+    if (!response.ok) {
+      throw new Error("Map data unavailable");
+    }
+    return response.json();
+  }
+
+  function popupFor(mountain) {
+    const popup = document.createElement("div");
+    const heading = document.createElement("strong");
+    heading.textContent = mountain.name;
+    popup.append(heading);
+    const details = [
+      [mountain.elevation_m, "Elevation", "m"],
+      [mountain.prominence_m, "Prominence", "m"],
+      [mountain.isolation_km, "Isolation", "km"],
+    ];
+    for (const [value, label, unit] of details) {
+      if (value !== null) {
+        const fact = document.createElement("p");
+        fact.textContent = label + ": " + value + " " + unit;
+        popup.append(fact);
+      }
+    }
+    const link = document.createElement("a");
+    link.href = mountain.url;
+    link.textContent = "View mountain";
+    popup.append(link);
+    return popup;
+  }
+
+  function labelOptions(map, point, name, occupied) {
+    if (map.getZoom() < 12) {
+      return { permanent: false };
+    }
+    const position = map.latLngToContainerPoint(point);
+    const bounds = L.bounds(
+      [position.x + 10, position.y - 28],
+      [position.x + Math.max(85, name.length * 8), position.y + 12],
+    );
+    if (occupied.some((previous) => previous.intersects(bounds))) {
+      return { permanent: false };
+    }
+    occupied.push(bounds);
+    return { permanent: true, direction: "right", offset: [10, 0] };
+  }
+
+  function startPublicMap(element) {
+    const status = document.querySelector("#mountain-map-status");
+    const form = document.querySelector("#mountain-filters");
+    const locate = document.querySelector("#mountain-map-location");
+    const map = L.map(element, { minZoom: 6, maxZoom: 16, scrollWheelZoom: false })
+      .setView(districtCentre, 8);
+    const mapPath = element.dataset.basemap;
+    const tileOptions = { attribution: copyright, maxNativeZoom: 15, referrerPolicy: "no-referrer" };
+    const base = L.tileLayer(mapPath + "CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}", tileOptions);
+    const terrain = L.tileLayer.wms(terrainService, {
+      layers: "dtm-hillshade", format: "image/png", transparent: true, version: "1.3.0",
+      attribution: copyright, opacity: 0.32, maxNativeZoom: 13, pane: "terrain",
+      referrerPolicy: "no-referrer",
+    });
+    map.createPane("terrain").style.zIndex = 220;
+    map.createPane("map-labels").style.zIndex = 230;
+    const names = L.tileLayer(mapPath + "CBCT_TXT_3857/MapServer/tile/{z}/{y}/{x}", {
+      ...tileOptions, pane: "map-labels",
+    });
+    base.addTo(map);
+    terrain.addTo(map);
+    names.addTo(map);
+    L.control.layers(null, { "Shaded relief": terrain }, { collapsed: true }).addTo(map);
+    const markers = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 45 }).addTo(map);
+    map.attributionControl.addAttribution(districtCredit);
+
+    let request;
+    let delay;
+    let districtBounds;
+    let issue = "";
+    let resultMessage = "Loading published mountains…";
+    const showStatus = () => {
+      status.textContent = [resultMessage, issue].filter(Boolean).join(" ");
+    };
+
+    async function loadMountains() {
+      request?.abort();
+      const pending = new AbortController();
+      request = pending;
+      const query = new URLSearchParams(new FormData(form));
+      const bounds = map.getBounds();
+      query.set("bbox", [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()]
+        .map((value) => value.toFixed(6)).join(","));
+      try {
+        const data = await get(element.dataset.mountains + "?" + query, pending.signal);
+        if (pending.signal.aborted) {
+          return;
+        }
+        const occupied = [];
+        const points = data.mountains.map((mountain) => {
+          const point = [mountain.latitude, mountain.longitude];
+          const marker = L.marker(point, { alt: mountain.name, title: mountain.name });
+          const label = document.createElement("span");
+          label.textContent = mountain.name;
+          marker.bindTooltip(label, labelOptions(map, point, mountain.name, occupied));
+          marker.bindPopup(popupFor(mountain));
+          return marker;
+        });
+        markers.clearLayers().addLayers(points);
+        const count = data.mountains.length;
+        resultMessage = data.truncated ? "Zoom in to see more mountains in this area."
+          : count + (count === 1 ? " mountain in view." : " mountains in view.");
+      } catch (error) {
+        if (pending.signal.aborted) {
+          return;
+        }
+        markers.clearLayers();
+        resultMessage = "Could not load map markers. The mountain list is still available.";
+      }
+      showStatus();
+    }
+
+    map.on("moveend", () => {
+      clearTimeout(delay);
+      delay = setTimeout(loadMountains, 180);
+    });
+    base.once("tileerror", () => {
+      issue = "Some basemap tiles are unavailable.";
+      showStatus();
+    });
+    get(element.dataset.boundary).then((feature) => {
+      const outline = L.geoJSON(feature, { style: districtStyle }).addTo(map);
+      districtBounds = outline.getBounds();
+      map.setMaxBounds(districtBounds.pad(0.45));
+      map.fitBounds(districtBounds, { padding: [20, 20], animate: false });
+      if (navigator.geolocation) {
+        locate.hidden = false;
+      }
+    }).catch(() => {
+      issue = "The district outline is unavailable.";
+      showStatus();
+    });
+    loadMountains();
+
+    locate.addEventListener("click", () => {
+      navigator.geolocation.getCurrentPosition(({ coords }) => {
+        const position = L.latLng(coords.latitude, coords.longitude);
+        if (!districtBounds?.contains(position)) {
+          issue = "Your location is outside the district map.";
+          showStatus();
+          return;
+        }
+        issue = "";
+        map.setView(position, 12);
+      }, () => {
+        issue = "Your location could not be determined.";
+        showStatus();
+      }, { enableHighAccuracy: false, timeout: 7000 });
+    });
+  }
+
+  function startEditorMap(element) {
+    const lat = document.querySelector("#mountain-latitude");
+    const lon = document.querySelector("#mountain-longitude");
+    const status = document.querySelector("#mountain-editor-status");
+    const map = L.map(element, { minZoom: 6, maxZoom: 16, scrollWheelZoom: false })
+      .setView(districtCentre, 8);
+    const pin = L.marker(districtCentre);
+    const setPin = () => {
+      const latitude = Number(lat.value);
+      const longitude = Number(lon.value);
+      if (lat.value.trim() && lon.value.trim() && Number.isFinite(latitude) && Number.isFinite(longitude)
+          && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) {
+        pin.setLatLng([latitude, longitude]).addTo(map);
+      } else {
+        pin.remove();
+      }
+    };
+    get(element.dataset.boundary).then((feature) => {
+      const outline = L.geoJSON(feature, { style: districtStyle }).addTo(map);
+      map.fitBounds(outline.getBounds(), { padding: [14, 14], animate: false });
+      setPin();
+    }).catch(() => {
+      status.textContent = "The district outline could not load. Enter coordinates directly.";
+      setPin();
+    });
+    for (const field of [lat, lon]) {
+      field.addEventListener("change", setPin);
+    }
+    map.on("click", ({ latlng }) => {
+      lat.value = latlng.lat.toFixed(7);
+      lon.value = latlng.lng.toFixed(7);
+      setPin();
+      status.textContent = "Draft coordinates updated. Save the record to validate them.";
+    });
+  }
+
+  const publicMap = document.querySelector("#mountain-map");
+  const editorMap = document.querySelector("#mountain-editor-map");
+  if (window.L && publicMap) {
+    startPublicMap(publicMap);
+  }
+  if (window.L && editorMap) {
+    startEditorMap(editorMap);
+  }
+})();

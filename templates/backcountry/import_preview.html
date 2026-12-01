@@ -1,0 +1,39 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% block content %}
+<section class="bc-shell">
+  <p><a href="{{ url_for('.new_import') }}">Import mountains</a></p>
+  <header class="bc-header"><h1>{{ 'Import result' if batch.committed_at else 'Import review' }}</h1><p>{{ batch.provenance }}</p></header>
+  <dl class="bc-facts">
+    <div><dt>New drafts</dt><dd>{{ counts.create }}</dd></div>
+    <div><dt>Source updates</dt><dd>{{ counts.refresh }}</dd></div>
+    <div><dt>Unchanged</dt><dd>{{ counts.unchanged }}</dd></div>
+    <div><dt>Held for review</dt><dd>{{ counts.held }}</dd></div>
+  </dl>
+  {% if not batch.committed_at and batch.licence and (counts.create or counts.refresh or counts.unchanged) %}
+  <form method="post" class="bc-form bc-card">
+    {{ csrf() }}
+    <input type="hidden" name="region_version" value="{{ region_version }}">
+    <label class="bc-check"><input type="checkbox" name="confirm_apply" value="yes" required>I reviewed the source, reuse permission and rows</label>
+    <button class="bc-button" type="submit">Apply eligible rows</button>
+  </form>
+  {% elif not batch.committed_at and not batch.licence %}
+  <p>Record reuse permission in a new preview before applying rows.</p>
+  {% endif %}
+  <div class="bc-table-wrap">
+    <table class="bc-table">
+      <caption>Row validation</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">Mountain</th><th scope="col">Source ID</th><th scope="col">Coordinates</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.row }}</td><td>{{ row.name }}</td><td>{{ row.source_id|default('—') }}</td>
+        <td>{% if row.candidate is defined %}{{ "%.6f"|format(row.candidate.latitude) }}, {{ "%.6f"|format(row.candidate.longitude) }}{% else %}—{% endif %}</td>
+        <td>{% if row.errors %}{{ row.errors|join(' ') }}{% else %}{{ {'create':'New draft','refresh':'Update source record','unchanged':'Unchanged'}[row.action] }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,11 +1,11 @@
 # Backcountry Hub progress
 
-PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-implementation-roadmap-and-acceptance-gates). Current authorization covers Phase 00. The checkout inspected was `c1f2643`. No commit was created.
+PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-implementation-roadmap-and-acceptance-gates). The owner authorized Phase 01 on November 30, 2026. Implementation started from `6d8eaa4` (Phase 00). The Phase 01 changes are in the local checkout.
 
 | Release | Phase | Status | Acceptance evidence or required result |
 | --- | --- | --- | --- |
-| 1 Discovery and personal recreation | 00 Audit | Awaiting acceptance, with external evidence outstanding | Seven documents drafted and local baseline run. Source files, crosswalk and initial boundary checked. Railway aliases, same-environment database and MAIN PostGIS absence verified. Dataset reuse, naming and boundary handling remain open. Review technical plan and governance gates. |
-| 1 | 01 Geographic foundation | Not started | Idempotent import, accurate sample coordinates, mobile map, public field allowlist and sensitive restrictions. |
+| 1 Discovery and personal recreation | 00 Audit | Closed for Phase 01 kickoff | Seven documents drafted and local baseline run. Source files, crosswalk and initial boundary checked. Railway aliases, same-environment database and MAIN PostGIS absence verified. Dataset reuse, naming and boundary handling remain open. Review technical plan and governance gates. |
+| 1 | 01 Geographic foundation | Implemented locally. MAIN and owner acceptance pending. | Portable points, reviewable imports, district map, public catalogue and administrator editor. Real-source publication requires source clearance. |
 | 1 | 02 Peak bagging | Not started | Unique peak counts, ownership and expiry/export regression. |
 | 2 Community knowledge | 03 Moderation foundation | Not started | Scoped review, hidden pending content, safe revisions and immediate suppression. |
 | 2 | 04 Trip reports | Not started | Multi-peak and unsuccessful trips, independent attachment approval and approved profile links. |
@@ -25,16 +25,21 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 - Audited the supplied 114-row workbook and 157-point KMZ against each other, their likely upstream files and the BC district polygon. Publisher reuse terms and editor decisions on aliases, outside points and coverage remain open. [Dataset audit](EXISTING_SYSTEM_AUDIT.md#regional-mountain-dataset-evidence)
 - On November 30, 2026 the owner confirmed Testing is MAIN and Production is MAIN-MAIN. The Testing web service references its Postgres service. A read-only check identified PostgreSQL 18.6, Alembic head `c09f6a7b8c9d`, and no available or installed PostGIS. Email recipient isolation and recovery remain unverified. [Deployment evidence](BACKCOUNTRY_DEPLOYMENT.md#main-database-verification)
 - Phase 00 involved documentation and read-only inspection, including isolated local tests. No dataset import, feature changes, migrations, dependency installation, provisioning, production data access, push or deployment occurred. [Risk register](BACKCOUNTRY_RISK_REGISTER.md)
-- Phase 00 acceptance and Phase 01 authorization are separate gates. Resolve or explicitly disposition external evidence before using it as an implementation dependency.
+- The owner authorized Phase 01. Dataset reuse and recovery remain release dependencies.
 
-## Proposed Phase 01 work packages
+## Phase 01 record
 
-The work below is for approval after Phase 00 review. Complexity is relative.
+- Added a default-off geographic flag, an Explore page and public map API, mountain profiles, a keyboard-friendly server-rendered result list, and an administrator catalogue editor. The map uses the official district boundary, Natural Resources Canada map tiles and shaded relief. [Technical plan](BACKCOUNTRY_TECHNICAL_PLAN.md#phase-01-implementation)
+- Added a portable point schema, reversible additive migration and a bounded CSV/XLSX review flow. Repeat applies and concurrent stale previews preserve curated values and protect source identity. The original workbook was inspected read-only. All 114 rows were held for reviewed source IDs, 26 were outside the 25 m review band and outside the district, and 24 were in the review band on either side. No real peaks were imported. [Schema](BACKCOUNTRY_SCHEMA_PLAN.md#phase-01-implementation), [test evidence](BACKCOUNTRY_TEST_PLAN.md#phase-01-verification)
+- Local verification passed 187 tests, followed by 10 focused tests on the final geographic code. Disposable PostgreSQL migration and concurrent import checks and desktop/mobile browser acceptance checks also passed. [Verification](BACKCOUNTRY_TEST_PLAN.md#phase-01-verification)
+- MAIN rollout remains gated by verified backup/recovery and Testing deployment isolation. The source reuse terms, datum, name approvals and reviewed record IDs remain pending for real data. No push, deploy, remote migration or production access occurred. [Deployment plan](BACKCOUNTRY_DEPLOYMENT.md#phase-01-rollout)
+
+## Phase 01 work packages and acceptance
 
 | Package | Complexity | Dependencies and acceptance |
 | --- | --- | --- |
 | Backcountry module and server feature flag | Low | Use existing Flask initialization and security hooks. With flag off, direct page and API access are closed. Existing public and member paths pass regression. |
-| Destination/region/source schema and boundary | Medium | Approve the point-only fallback for MAIN, then pin the reviewed district feature and boundary policy. Validate stable IDs, edge cases, sample coordinates and prior-schema compatibility. |
+| Destination/region/source schema and boundary | Medium | Portable point fallback implemented. The pinned district feature and 25 m review band were exercised on the source workbook and synthetic cases. Review the edge policy before applying real rows. |
 | Preview, validation and import | High | Confirm reuse rights, workbook datum and curator field ownership, then review naming and boundary cases from the supplied files. Repeat imports are idempotent, overrides persist and failed batches are atomic. |
 | Public map, place pages and search | High | Validate topo coverage and usage rights. Bound viewport/search and filters, verify keyboard and mobile behavior and test public allowlists across callouts, API, labels and counts. |
 | Basic geographic editor | Medium | Approve permission scope and provenance. Test corrections, archive/restore and reviewed duplicate merge with stable references. |

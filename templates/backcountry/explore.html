@@ -1,0 +1,49 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import facts, map_styles as map_css, map_scripts %}
+{% block map_styles %}{% if map_enabled %}{{ map_css(true) }}{% endif %}{% endblock %}
+{% block content %}
+<section class="bc-shell">
+  <header class="bc-header">
+    <p>{{ region.name if region else 'Regional District of Mount Waddington' }}</p>
+    <h1>Explore mountains</h1>
+  </header>
+  <form class="bc-filters" id="mountain-filters" action="{{ url_for('.explore') }}" method="get">
+    <label>Mountain name or alias <input name="q" type="search" value="{{ filters.get('q', '') }}" maxlength="100"></label>
+    <label>Minimum elevation (m) <input name="min_elevation" type="number" min="0" max="9000" step="any" value="{{ filters.get('min_elevation', '') }}"></label>
+    <label>Minimum prominence (m) <input name="min_prominence" type="number" min="0" max="9000" step="any" value="{{ filters.get('min_prominence', '') }}"></label>
+    <button class="bc-button" type="submit">Search</button>
+  </form>
+  {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
+  {% if map_enabled %}
+  <div class="bc-map-panel">
+    <div class="bc-map-tools">
+      <p id="mountain-map-status" role="status">Loading the district map…</p>
+      <button type="button" id="mountain-map-location" class="bc-secondary" hidden>Use my location</button>
+    </div>
+    <div id="mountain-map" class="bc-map" aria-label="Map of published mountains" aria-describedby="mountain-map-status"
+         data-boundary="{{ url_for('.boundary_api') }}" data-mountains="{{ url_for('.mountain_api') }}"
+         data-basemap="{{ basemap }}"></div>
+    <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>
+  </div>
+  {% endif %}
+  <section class="bc-results" aria-labelledby="mountain-results">
+    <h2 id="mountain-results">Mountain list</h2>
+    {% if mountains %}
+    <ul class="bc-result-list">
+      {% for mountain in mountains %}
+      <li><h3><a href="{{ url_for('.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></h3>{{ facts(mountain) }}</li>
+      {% endfor %}
+    </ul>
+    {% if page > 1 or more %}
+    <nav class="bc-pagination" aria-label="Mountain results pages">
+      {% if page > 1 %}<a href="{{ url_for('.explore', page=page - 1, **filters) }}#mountain-results">Previous page</a>{% endif %}
+      {% if more %}<a href="{{ url_for('.explore', page=page + 1, **filters) }}#mountain-results">Next page</a>{% endif %}
+    </nav>
+    {% endif %}
+    {% elif page and page > 1 %}
+    <p>No mountains on this page. <a href="{{ url_for('.explore', **filters) }}#mountain-results">Return to the first page</a>.</p>
+    {% elif not error %}<p>No published mountains match your search.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}
+{% block scripts %}{% if map_enabled %}{{ map_scripts(true) }}{% endif %}{% endblock %}

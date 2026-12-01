@@ -27,6 +27,12 @@ Names below are working labels. Each phase adds only the tables and constraints 
 
 Phase 01 can fingerprint both supplied files and keep a source version, row number or placemark locator, original name, raw coordinates, normalized geometry, import decision and editor link. The stable destination ID and verified crosswalk carry forward on repeat imports. Workbook ranks, KML IDs and coordinate-derived matches are reconciliation evidence. Record a boundary snapshot or checksum and per-row containment result in the import evidence. [Dataset audit](EXISTING_SYSTEM_AUDIT.md#regional-mountain-dataset-evidence)
 
+## Phase 01 implementation
+
+Revision `e1bca7604d12` follows `c09f6a7b8c9d`. It is additive and seeds only the RDMW region and boundary version. It adds `backcountry_region`, `backcountry_destination`, `backcountry_destination_name`, `backcountry_import_batch`, `backcountry_destination_source` and `backcountry_destination_audit`. The `down` operation removes those new tables and their data. Disable the feature and roll back the application first if preserving catalogue data is required. [Migration](../migrations/versions/e1bca7604d12_backcountry_geographic_catalogue.py)
+
+Longitude and latitude are range-checked. The application applies an exact point-in-polygon test plus a 25 m edge review band. The source key and reviewed source ID form a database key. The preview retains file checksum, licence, boundary version and per-row decisions. Applying a batch under a region write lock rechecks its version before adding drafts or refreshing source provenance. It never overwrites the curated destination fields. A merge keeps the original destination as a tombstone and repoints current source references to the survivor. [Models](../backcountry/models.py), [Source intake](../backcountry/intake.py)
+
 ## Constraints and indexes
 
 - Use typed non-null foreign keys on required relationships, unique slug and source-system/source-ID keys, unique position within ordered collections, and unique key pairs for wishlist, vote, bookmarks and participants. Merge records transactionally, remap dependent relationships and preserve aliases, slugs and review history. Constrain legal state values and require checkable invariants on coordinates, dates, dimensions and nonnegative counts.

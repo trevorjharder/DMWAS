@@ -43,6 +43,26 @@ The scoped read-only PostgreSQL check completed with exit code 0 on November 30,
 
 Read-only local Python archive and XML inspection checked workbook row structure, KMZ point geometry, coordinate parsing, duplicate names and coordinates, and upstream consistency. The 114 workbook points and 157 KMZ placemarks were tested locally against the government district boundary. All parsed in range. The checks found 39 and 56 outside points, respectively, and one cross-source pair on opposite sides. Use synthetic fixtures derived from those scenarios to test quarantine, alias handling, reviewed source keys and repeat imports after Phase 01 authorization. [Dataset check evidence](EXISTING_SYSTEM_AUDIT.md#regional-mountain-dataset-evidence)
 
+## Phase 01 verification
+
+This work used synthetic local data except for reading and validating the supplied workbook in memory. The application was not deployed to Railway. Real-source accuracy, licencing and editor acceptance remain separate gates.
+
+| Check | Observed result |
+| --- | --- |
+| Workbook preview | All 114 workbook coordinates parsed. All rows were held pending reviewed stable source IDs. The pinned 25 m band marked 24 for review. Another 26 were outside both the district and review band. The workbook and the live database were unchanged. |
+| PostgreSQL migration | A disposable loopback-only PostgreSQL 18.4 cluster passed upgrade from `c09f6a7b8c9d` to `e1bca7604d12`, Alembic schema check, downgrade and re-upgrade. A prior user survived. Two concurrent import confirmations from the same preview version produced one successful apply and one stale response, with a single destination and source record. The cluster was stopped. |
+| Desktop and mobile | Playwright with Edge at 1440 × 950 and 390 × 844 verified the public catalogue, live CBMT and shaded relief layers, district outline, cluster, filter, marker callout, permanent profile navigation and no horizontal scrolling. An authenticated editor loaded the first-party outline and picked coordinates. Synthetic restricted data stayed out of the page. |
+| Local response timing | Flask test client on SQLite with 2,500 synthetic public points. Over 11 warmed requests per endpoint, median/max milliseconds were 8.42/12.85 for Explore, 13.93/15.71 for viewport, 9.20/11.96 for search and 6.95/9.37 for detail. These measurements exclude network and map provider latency. |
+| Regression suite | 187 passed in 293.03 seconds with six existing SQLite expression-index reflection warnings. After the final import-preview read-order adjustment, all 10 geographic tests passed in 26.92 seconds. |
+
+The regression command ran in the repository's virtual environment with a unique temporary directory, SQLite URL and outbound provider settings removed. The first unrestricted collection tried to traverse old Windows `instance` test-output directories. The completed run selected the repository's `tests` directory directly.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --basetemp <unique-temp-dir> --tb=short tests
+```
+
+The PostgreSQL check ran `initdb` and `pg_ctl` on local loopback, then used Flask-Migrate's `upgrade(revision="c09f6a7b8c9d")`, `upgrade()`, `check()`, `downgrade(revision="c09f6a7b8c9d")`, `upgrade()` and `check()`. The Windows subprocess runner redirected helper output to a file because the detached server kept captured pipes open on the first attempt. The browser check ran against a separate local Flask process with a temporary file-backed SQLite database. MAIN deployment, accessibility acceptance with the owner, full recovery rehearsal and external production checks remain pending.
+
 ## Functional and negative scenarios
 
 | Phase | Automated coverage | Manual or integration acceptance |

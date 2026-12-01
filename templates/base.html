@@ -14,6 +14,7 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='styles.css') }}"
     />
+    {% block head %}{% endblock %}
   </head>
   <body>
     <header class="site-header">
@@ -43,6 +44,9 @@
           %}
           >Activities</a
         >
+        {% endif %}
+        {% if config.BACKCOUNTRY_GEOGRAPHIC_ENABLED %}
+        <a href="{{ url_for('backcountry.explore') }}" {% if request.endpoint in ['backcountry.explore', 'backcountry.mountain'] %}aria-current="location"{% endif %}>Explore</a>
         {% endif %}
         <a href="{{ url_for('contact') }}">Contact</a>
         <a href="{{ url_for('donate') }}">Donate</a>
@@ -126,6 +130,9 @@
         <a href="{{ url_for('messaging.inbox') }}" {% if request.blueprint == 'messaging' and request.path.startswith('/member/') %}aria-current="page"{% endif %}>Messages</a>
         {% endif %}
         {% if can_review_members %}
+        {% if config.BACKCOUNTRY_GEOGRAPHIC_ENABLED %}
+        <a href="{{ url_for('backcountry.editor') }}" {% if request.blueprint == 'backcountry' and request.path.startswith('/admin/') %}aria-current="location"{% endif %}>Mountain catalogue</a>
+        {% endif %}
         <a
           href="{{ url_for('activities.admin_list') }}"
           {%
@@ -205,5 +212,6 @@
       <a href="{{ url_for('donate') }}">Donate</a>
       <a href="{{ url_for('contact') }}">Contact</a>
     </footer>
+    {% block scripts %}{% endblock %}
   </body>
 </html>

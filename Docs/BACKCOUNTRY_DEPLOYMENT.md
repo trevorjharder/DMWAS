@@ -49,6 +49,13 @@ ROLLBACK;
 
 Recheck versions and service identity when the database deployment changes. [PostgreSQL system views](https://www.postgresql.org/docs/current/views-overview.html)
 
+## Phase 01 rollout
+
+- The local revision is `e1bca7604d12`. It adds six Backcountry tables and seeds the district definition, with no peak rows. Deploy and apply it to MAIN only after checking service identity, the independent deploy path, and pre-migration backup and recovery evidence. Follow the existing release workflow for any separate production authorization.
+- `BACKCOUNTRY_GEOGRAPHIC_ENABLED=false` is the default. After migration and isolation checks, set it to true only in MAIN for acceptance with synthetic catalogue rows. Verify `/explore`, `/admin/backcountry`, public APIs, admin authorization and remote error responses. Compare the deployed source and live Alembic revision before accepting the phase.
+- For application rollback, turn the flag off, verify direct URLs return 404, and redeploy the prior compatible application. Additive tables can remain. Downgrading to `c09f6a7b8c9d` removes all Phase 01 catalogue, audit and import records. Protect the data in an independently verified backup and obtain approval before a live downgrade.
+- For a fresh local development database, use the existing `python -m flask --app app db upgrade` command with a new disposable SQLite database URL. Set `BACKCOUNTRY_GEOGRAPHIC_ENABLED=true` only on that local app and open `/explore`. Import a synthetic CSV or workbook via `/admin/backcountry/imports` as an active administrator, apply reviewed rows, and publish a draft from its editor.
+
 ## Future release workflow
 
 1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.

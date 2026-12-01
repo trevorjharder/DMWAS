@@ -1,0 +1,41 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% block content %}
+<section class="bc-shell">
+  <header class="bc-header"><h1>Mountain catalogue</h1></header>
+  <nav class="bc-actions" aria-label="Catalogue actions">
+    <a class="bc-button" href="{{ url_for('.edit_mountain') }}">Add mountain</a>
+    <a class="bc-secondary" href="{{ url_for('.new_import') }}">Import mountains</a>
+  </nav>
+  <form class="bc-filters" action="{{ url_for('.editor') }}" method="get">
+    <label>Mountain name <input type="search" name="q" value="{{ query }}" maxlength="100"></label>
+    <button class="bc-button" type="submit">Search</button>
+  </form>
+  {% if mountains %}
+  <ul class="bc-result-list">
+    {% for mountain in mountains %}
+    <li><h2><a href="{{ url_for('.edit_mountain', mountain_id=mountain.id) }}">{{ mountain.name }}</a></h2><p>{{ mountain.status|capitalize }} · {{ mountain.slug }}</p></li>
+    {% endfor %}
+  </ul>
+  {% if page > 1 or more %}
+  <nav class="bc-pagination" aria-label="Catalogue pages">
+    {% if page > 1 %}<a href="{{ url_for('.editor', page=page - 1, q=query) }}">Previous page</a>{% endif %}
+    {% if more %}<a href="{{ url_for('.editor', page=page + 1, q=query) }}">Next page</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}<p>No catalogue records match.</p>{% endif %}
+  {% if region %}
+  <section class="bc-card">
+    <h2>Region settings</h2>
+    <p class="bc-muted">Boundary version {{ region.boundary_version }}</p>
+    <form class="bc-form" method="post" action="{{ url_for('.update_region') }}">
+      {{ csrf() }}
+      <input type="hidden" name="region_version" value="{{ region.edit_sequence }}">
+      <label>Public region name <input name="name" value="{{ region.name }}" maxlength="120" required></label>
+      <label class="bc-check"><input type="checkbox" name="enabled" value="yes" {% if region.enabled %}checked{% endif %}>Show published mountains and the district map</label>
+      <button type="submit" class="bc-button">Save region</button>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
