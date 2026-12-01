@@ -1,0 +1,61 @@
+# Backcountry Hub deployment and recovery plan
+
+## Current evidence
+
+| Area | Evidence | Phase 00 result |
+| --- | --- | --- |
+| Environment mapping | [PRD §§1 and 13](BACKCOUNTRY_HUB_PRD.md), [kickoff](CODEX_PHASE_00_KICKOFF.md), [Community Hub foundation](community_hub_phase_01.md), [Phase 04 history](community_hub_phase_04.md) | The owner confirmed on November 30, 2026 that Railway Testing is MAIN and Railway Production is MAIN-MAIN. The Testing web service references the Postgres service in the same Railway environment. |
+| Build/start | [Procfile](../Procfile), [CI workflow](../.github/workflows/tests.yml), [runtime.txt](../runtime.txt) | The repository start command applies Alembic then starts Gunicorn with two workers and four threads. Testing status shows a successful web deployment from `trevorjharder/DMWAS` branch `main` at `c1f2643`. Its current Start Command is overridden and contains both database upgrade and Gunicorn commands. The Testing database is at revision `c09f6a7b8c9d`, the current repository head. Production startup remains unverified. |
+| Secrets and email | [.env.example](../.env.example), [app factory](../app.py#L627), [Resend integration](../app.py#L499) | Repository documents environment-supplied configuration. Resend is the implementation for outbound email. Testing has a Resend key and sender setting and enables secure session cookies. `ENVIRONMENT` is unset. The app also detects Railway through `RAILWAY_PROJECT_ID`. Email recipient isolation and delivery remain unverified. |
+| Jobs and objects | [Registration CLI](../registration_routes.py#L322), [messaging CLI](../messaging_routes.py#L383), [Railway Cron Jobs](https://docs.railway.com/cron-jobs), [Railway Buckets](https://docs.railway.com/storage-buckets) | The app supplies CLI patterns and currently stores profile photos in the DB. Railway Testing metadata showed web and Postgres, without a separate worker or cron schedule on either. The project metadata returned no bucket records. External jobs and storage, quotas and credentials remain unverified. |
+| Backups | [Community Hub Phase 04 history](community_hub_phase_04.md), [Railway database backups](https://docs.railway.com/databases) | Prior Testing work verified a custom-format archive listing. A full restore was left outstanding in the notes. Current backup schedule, restore history, retention, object coverage and PITR are unverified. |
+
+## Railway metadata observed in Phase 00
+
+| Resource | Observed identifier |
+| --- | --- |
+| Linked project `pure-quietude` | `43c8c239-278c-4879-8f79-cabd494a05e9` |
+| MAIN, Railway `Testing` environment | `9e6455a7-09e6-44c8-ae88-6980eb290398` |
+| Testing web service instance | `4e7efbad-791c-44e4-ab91-b35d635fdc1e` |
+| Testing Postgres service instance | `ebc09df5-1067-4312-8711-e674f2774d94` |
+| MAIN-MAIN, Railway `Production` environment | `7c654b76-499c-41fd-a11f-1a467ed273a0` |
+
+Railway CLI `status --json` established the linked project and labels. Scoped `status --project <project-id> --environment Testing --json` verified the Testing service instances and source. Testing Postgres reports the `ghcr.io/railwayapp-templates/postgres-ssl:18` image, one Testing volume record and no listed database TCP proxy. The published image recipe omits PostGIS, consistent with the live MAIN catalogue check below. [Railway PostgreSQL template](https://railway.com/deploy/postgres), [published image recipe](https://github.com/railwayapp-templates/postgres-ssl/blob/main/Dockerfile.18)
+
+## MAIN database verification
+
+On November 30, 2026 the Railway API's unrendered variable check verified that the Testing web service resolves its database URL from the same-environment Postgres service. Only the match and configuration-presence results were recorded. A scoped SSH session used an existing registered key. The command checked the project, Testing environment and Postgres service IDs inside the container before connecting to localhost. The PostgreSQL session confirmed `transaction_read_only=on`.
+
+| Check | Observed result |
+| --- | --- |
+| PostgreSQL version | 18.6 (`server_version_num=180006`) |
+| PostGIS in `pg_available_extensions` | No entry |
+| PostGIS in `pg_extension` | No entry |
+| Alembic database revision | `c09f6a7b8c9d`, matches the repository head |
+
+The read-only catalogue queries can be repeated through existing MAIN access.
+
+```sql
+BEGIN READ ONLY;
+SHOW server_version;
+SHOW transaction_read_only;
+SELECT name, default_version, installed_version
+FROM pg_available_extensions
+WHERE name = 'postgis';
+SELECT extname, extversion FROM pg_extension WHERE extname = 'postgis';
+SELECT version_num FROM alembic_version;
+ROLLBACK;
+```
+
+Recheck versions and service identity when the database deployment changes. [PostgreSQL system views](https://www.postgresql.org/docs/current/views-overview.html)
+
+## Future release workflow
+
+1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.
+2. Keep a Backcountry master flag and phase-appropriate server flags default off on deployed services. Enforce flags in HTML, API, direct downloads and worker jobs. Treat the flag as complementary to authorization. Verify the exact revision and current migration head in MAIN. Separate a reviewed migration invocation or pre-deploy step from any unexpected concurrent web startup.
+3. Before a later authorized migration, capture a verified protected backup and record its time, schema and object manifest. Daily backup cadence is a proposal. Agree on an acceptable recovery point and recovery time, retention, storage region, encryption, access and a named operator. Verify PostgreSQL plus object recovery. [Railway point-in-time recovery](https://docs.railway.com/volumes/point-in-time-recovery)
+4. Rehearse restore in isolated test targets, including published object references, in-flight jobs, revoked materials and no real outbound mail. Inspect actual restore and smoke outcomes. Coordinate object recovery with the database restore point, quarantine discrepancies and reapply deletions and suppressions before reopening. For a healthy additive schema, an application rollback with flags closed is preferred to a destructive schema downgrade.
+5. Obtain each phase's manual sign-off before advancing. For release groups, require security/privacy and governance decisions, rights to datasets and map outputs, MAIN acceptance and tested recovery. Obtain distinct approval for any production pilot deployment. Use a named pilot cohort, documented support and removal path, and clear stop criteria. Review results before general release and obtain explicit production release approval.
+6. Monitor errors, authorization denials, queue backlog, file cleanup and backup evidence using redacted logs. If sensitive content is exposed, suppress serving and invalidate derivatives immediately. Previously downloaded copies are outside the application's control.
+
+Phase 00 performed repository and public source inspection, isolated local tests, read-only Railway metadata checks and a MAIN database catalogue check. No production database access, deployment, migration or recovery operation occurred.
