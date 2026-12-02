@@ -370,3 +370,51 @@
     padding: 0.8rem;
   }
 }
+
+.bc-explore {
+  width: min(calc(100% - 2rem), 106rem);
+}
+
+.bc-explore .bc-map {
+  height: clamp(34rem, 72vh, 62rem);
+}
+
+.bc-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bc-map-expanded {
+  overflow: hidden;
+}
+
+.bc-map-panel:fullscreen,
+.bc-map-panel--expanded {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.bc-map-panel--expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
+
+.bc-explore .bc-map-panel:fullscreen .bc-map,
+.bc-explore .bc-map-panel--expanded .bc-map {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+@media (max-width: 38rem) {
+  .bc-explore .bc-map {
+    height: clamp(26rem, 62vh, 40rem);
+  }
+}

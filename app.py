@@ -38,6 +38,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from activities import register_activities
+from backcountry.island_peaks import publish_island_peaks
 from backcountry.personal import delete_personal_records
 from backcountry.personal_routes import EXPORT_ENDPOINT, bp as backcountry_personal_blueprint
 from backcountry.routes import bp as backcountry_blueprint
@@ -2122,6 +2123,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
 
     app.register_blueprint(backcountry_blueprint)
     app.register_blueprint(backcountry_personal_blueprint)
+    app.cli.add_command(publish_island_peaks)
     register_activities(app, User=User, CommunityProfile=CommunityProfile, MembershipDetails=MembershipDetails,
                         MembershipTerm=MembershipTerm, login_required=login_required,
                         admin_required=admin_required)

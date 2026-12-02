@@ -2,7 +2,7 @@
 {% from "backcountry/_parts.html" import facts, map_styles as map_css, map_scripts %}
 {% block map_styles %}{% if map_enabled %}{{ map_css(true) }}{% endif %}{% endblock %}
 {% block content %}
-<section class="bc-shell">
+<section class="bc-shell bc-explore">
   <header class="bc-header">
     <p>{{ region.name if region else 'Regional District of Mount Waddington' }}</p>
     <h1>Explore mountains</h1>
@@ -30,13 +30,18 @@
   </form>
   {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
   {% if map_enabled %}
-  <div class="bc-map-panel">
+  <div class="bc-map-panel" id="mountain-map-panel">
     <div class="bc-map-tools">
       <p id="mountain-map-status" role="status">Loading the district map…</p>
-      <button type="button" id="mountain-map-location" class="bc-secondary" hidden>Use my location</button>
+      <div class="bc-map-actions">
+        <button type="button" id="mountain-map-location" class="bc-secondary" hidden>Use my location</button>
+        <button type="button" id="mountain-map-fullscreen" class="bc-secondary" aria-pressed="false"
+                aria-controls="mountain-map" hidden>Fullscreen</button>
+      </div>
     </div>
     <div id="mountain-map" class="bc-map" aria-label="Map of published mountains" aria-describedby="mountain-map-status"
          data-boundary="{{ url_for('.boundary_api') }}"
+         {% if map_bounds %}data-peak-bounds="{{ map_bounds|tojson }}"{% endif %}
          data-mountains="{{ url_for('backcountry_personal.map_markers') if personal else url_for('.mountain_api') }}"
          data-basemap="{{ basemap }}"></div>
     <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>

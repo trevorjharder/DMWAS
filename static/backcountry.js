@@ -91,12 +91,56 @@
     return { permanent: true, direction: "right", offset: [10, 0] };
   }
 
+  function addFullscreen(map) {
+    const panel = document.querySelector("#mountain-map-panel");
+    const button = document.querySelector("#mountain-map-fullscreen");
+    const fallbackClass = "bc-map-panel--expanded";
+
+    function sync() {
+      const expanded = document.fullscreenElement === panel || panel.classList.contains(fallbackClass);
+      button.setAttribute("aria-pressed", String(expanded));
+      button.textContent = expanded ? "Exit fullscreen" : "Fullscreen";
+      requestAnimationFrame(() => map.invalidateSize());
+    }
+
+    function setFallback(expanded) {
+      panel.classList.toggle(fallbackClass, expanded);
+      document.body.classList.toggle("bc-map-expanded", expanded);
+      sync();
+    }
+
+    button.addEventListener("click", async () => {
+      if (document.fullscreenElement === panel) {
+        await document.exitFullscreen();
+      } else if (panel.classList.contains(fallbackClass)) {
+        setFallback(false);
+      } else if (document.fullscreenEnabled && panel.requestFullscreen) {
+        try {
+          await panel.requestFullscreen();
+        } catch {
+          setFallback(true);
+        }
+      } else {
+        setFallback(true);
+      }
+    });
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && panel.classList.contains(fallbackClass)) {
+        setFallback(false);
+        button.focus();
+      }
+    });
+    button.hidden = false;
+  }
+
   function startPublicMap(element) {
     const status = document.querySelector("#mountain-map-status");
     const form = document.querySelector("#mountain-filters");
     const locate = document.querySelector("#mountain-map-location");
-    const map = L.map(element, { minZoom: 6, maxZoom: 16, scrollWheelZoom: false })
+    const map = L.map(element, { minZoom: 6, maxZoom: 16, scrollWheelZoom: true })
       .setView(districtCentre, 8);
+    addFullscreen(map);
     const mapPath = element.dataset.basemap;
     const tileOptions = { attribution: copyright, maxNativeZoom: 15, referrerPolicy: "no-referrer" };
     const base = L.tileLayer(mapPath + "CBMT_CBCT_GEOM_3857/MapServer/tile/{z}/{y}/{x}", tileOptions);
@@ -120,6 +164,7 @@
     let request;
     let delay;
     let districtBounds;
+    const peakBounds = element.dataset.peakBounds ? L.latLngBounds(JSON.parse(element.dataset.peakBounds)) : null;
     let issue = "";
     let resultMessage = "Loading published mountains…";
     const showStatus = () => {
@@ -177,12 +222,19 @@
     get(element.dataset.boundary).then((feature) => {
       const outline = L.geoJSON(feature, { style: districtStyle }).addTo(map);
       districtBounds = outline.getBounds();
-      map.setMaxBounds(districtBounds.pad(0.45));
-      map.fitBounds(districtBounds, { padding: [20, 20], animate: false });
+      const coverage = L.latLngBounds(districtBounds.getSouthWest(), districtBounds.getNorthEast());
+      if (peakBounds) {
+        coverage.extend(peakBounds);
+      }
+      map.setMaxBounds(coverage.pad(0.45));
+      map.fitBounds(coverage, { padding: [20, 20], animate: false });
       if (navigator.geolocation) {
         locate.hidden = false;
       }
     }).catch(() => {
+      if (peakBounds) {
+        map.fitBounds(peakBounds, { padding: [20, 20], animate: false, maxZoom: 12 });
+      }
       issue = "The district outline is unavailable.";
       showStatus();
     });
@@ -224,8 +276,12 @@
     };
     get(element.dataset.boundary).then((feature) => {
       const outline = L.geoJSON(feature, { style: districtStyle }).addTo(map);
-      map.fitBounds(outline.getBounds(), { padding: [14, 14], animate: false });
       setPin();
+      const bounds = outline.getBounds();
+      if (map.hasLayer(pin)) {
+        bounds.extend(pin.getLatLng());
+      }
+      map.fitBounds(bounds, { padding: [14, 14], animate: false });
     }).catch(() => {
       status.textContent = "The district outline could not load. Enter coordinates directly.";
       setPin();

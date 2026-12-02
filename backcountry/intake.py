@@ -21,6 +21,7 @@ from .models import Destination, DestinationName, DestinationSource, ImportBatch
 MAX_UPLOAD_BYTES = 1024 * 1024
 MAX_ROWS = 500
 MAX_COLUMNS = 32
+ISLAND_PEAKS_SOURCE = "island-peaks-snapshot"
 SOURCE_KEY = re.compile(r"[a-z0-9][a-z0-9._-]{0,79}")
 SOURCE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,99}")
 HEADER_ALIASES = {"peak": "name", "meters": "elevation_m", "metres": "elevation_m"}
@@ -91,12 +92,12 @@ def _xlsx_rows(raw):
         workbook.close()
 
 
-def _parse_row(number, data, formula):
+def _parse_row(number, data, formula, *, check_boundary):
     result = {"row": number, "name": str(data.get("name") or "")[:160], "errors": []}
     try:
         candidate = destination_fields(data)
         result["candidate"] = candidate
-        if error := boundary_error(candidate):
+        if check_boundary and (error := boundary_error(candidate)):
             result["errors"].append(error)
         alias_field = optional_text(data, "aliases", 1000)
         values = [alias.strip() for alias in (alias_field or "").split("|") if alias.strip()]
@@ -119,7 +120,7 @@ def _parse_row(number, data, formula):
     return result
 
 
-def read_file(upload):
+def read_file(upload, *, check_boundary=True):
     if not upload or not upload.filename:
         raise ValueError("Select a CSV or Excel .xlsx file.")
     raw = upload.stream.read(MAX_UPLOAD_BYTES + 1)
@@ -130,7 +131,7 @@ def read_file(upload):
         raise ValueError("Select a CSV or Excel .xlsx file.")
     try:
         source = _csv_rows(raw) if extension == ".csv" else _xlsx_rows(raw)
-        rows = [_parse_row(*row) for row in _tabular_rows(source)]
+        rows = [_parse_row(*row, check_boundary=check_boundary) for row in _tabular_rows(source)]
     except (BadZipFile, DefusedXmlException, InvalidFileException, UnicodeError, csv.Error,
             KeyError, IndexError, OSError, RuntimeError, TypeError, SyntaxError):
         raise ValueError("The file could not be read as a valid UTF-8 CSV or Excel .xlsx.") from None
@@ -184,6 +185,8 @@ def preview_upload(upload, form, actor_id):
     licence = optional_text(form, "licence", 300)
     if not SOURCE_KEY.fullmatch(source or "") or not provenance:
         raise ValueError("Provide a source key (lowercase letters, digits, dots, dashes or underscores) and provenance.")
+    if source == ISLAND_PEAKS_SOURCE:
+        raise ValueError("Use a different source key. This key identifies the approved island peak snapshot.")
     checksum, rows = read_file(upload)
     batch = ImportBatch(id=uuid4().hex, actor_id=actor_id, source=source, provenance=provenance,
                         licence=licence, checksum=checksum, boundary_version=BOUNDARY_VERSION,
@@ -192,7 +195,7 @@ def preview_upload(upload, form, actor_id):
     return batch
 
 
-def commit_import(batch_id, actor_id, region_version):
+def commit_import(batch_id, actor_id, region_version, *, publish=False):
     region = lock_region()
     batch = db.session.get(ImportBatch, batch_id, populate_existing=True)
     if batch is None or batch.actor_id != actor_id or batch.boundary_version != BOUNDARY_VERSION:
@@ -204,6 +207,12 @@ def commit_import(batch_id, actor_id, region_version):
     if not batch.licence:
         raise ValueError("Record permission for reuse before applying this import.")
     planned = plan_rows(batch.source, batch.rows)
+    if publish:
+        for row in planned:
+            if row["errors"]:
+                raise ValueError(f"{row['name']} (row {row['row']}): {' '.join(row['errors'])}")
+            if not row["candidate"]["attribution"]:
+                raise ValueError("Every published mountain requires attribution.")
     for row in planned:
         if row["action"] not in {"create", "refresh"}:
             continue
@@ -213,7 +222,8 @@ def commit_import(batch_id, actor_id, region_version):
         if record is None:
             fields = {key: value for key, value in candidate.items() if key != "aliases"}
             mountain = Destination(slug=allocate_slug(fields["name"]), region_slug=REGION_SLUG,
-                                   search_name=normalize_name(fields["name"]), **fields)
+                                   search_name=normalize_name(fields["name"]),
+                                   status="published" if publish else "draft", **fields)
             db.session.add(mountain)
             db.session.flush()
             record = DestinationSource(source=batch.source, source_id=row["source_id"],
@@ -221,12 +231,15 @@ def commit_import(batch_id, actor_id, region_version):
             db.session.add(record)
             for alias in candidate["aliases"]:
                 db.session.add(DestinationName(destination_id=mountain.id, name=alias,
-                                               search_name=normalize_name(alias), source=batch.provenance))
+                                               search_name=normalize_name(alias), source=batch.provenance,
+                                               public=publish))
         else:
             record.payload = candidate
             record.batch_id = batch.id
         audit_change(actor_id, record.destination_id, "import_" + row["action"],
                      {"batch_id": batch.id, "source_id": row["source_id"]})
+        if publish and row["action"] == "create":
+            audit_change(actor_id, record.destination_id, "publish", {"batch_id": batch.id})
     batch.rows = planned
     batch.committed_at = utc_now()
     return batch

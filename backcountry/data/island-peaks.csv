@@ -1,0 +1,158 @@
+source_id,name,latitude,longitude,elevation_m,aliases,attribution
+island-snapshot:ID_20000,Peak 1570/5150,49.93399444400006,-126.5024861109999,,,Island Mountain Ramblers
+island-snapshot:ID_30000,Alston Fin,50.02057370400007,-126.23785585,,,Island Mountain Ramblers
+island-snapshot:ID_30001,Aries Peak,50.11418880000008,-126.282309144,1533,Aries Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30002,Auriga Peak,50.06714464700008,-126.251021286,1638,Auriga Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30003,Auriga Peak NE,50.07083382800005,-126.24526437,,,Island Mountain Ramblers
+island-snapshot:ID_30004,Bonanza Peak (Mt. Ashwood North),50.30969108900007,-126.603615484,1768,Bonanza Peak* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30005,Camelopardalis Peak,50.07851972700007,-126.268163863,1538,Camelopardalis Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30006,Cassiopeia Peak,50.08025881500004,-126.282812607,1579,Cassiopeia Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30007,Central Blade,50.00941586300007,-126.67170276,,,Island Mountain Ramblers
+island-snapshot:ID_30008,Eden Mountain,50.23639220300004,-126.2478088619999,1625,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30009,Emerald Peak North,49.95250984700004,-126.4794406999999,1585,Emerald Peak North* (Sebalhal Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30010,Emerald Peak South,49.94946050500005,-126.476085884,,,Island Mountain Ramblers
+island-snapshot:ID_30011,Haihte Spire,50.04944158500007,-126.700006334,1706,Haihte Spire* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30012,Hapush Mountain,50.24333526900006,-126.333339203,1767,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30013,Jagged Mountain,50.26723791100005,-126.291430973,1701,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30014,Kokummi Mountain,50.09860855000005,-126.139696806,1615,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30015,Kunnum Peak,50.21887226600006,-126.315856652,1753,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30016,Little Alava Peak,49.88698498700006,-126.4904524,1556,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30017,Maquilla Peak NE,50.12585115400003,-126.326856933,,,Island Mountain Ramblers
+island-snapshot:ID_30018,Maquilla Peak South,50.08277582700003,-126.331493745,,,Island Mountain Ramblers
+island-snapshot:ID_30019,Merlon Mountain,50.03216508500003,-126.696427681,1813,Merlon Mountain* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30020,Merlon Mountain Central,50.03110107600003,-126.694895428,,,Island Mountain Ramblers
+island-snapshot:ID_30021,Merlon Mountain South,50.02967965200003,-126.690367151,,,Island Mountain Ramblers
+island-snapshot:ID_30022,Moakwa Peak East,50.12250555600008,-126.183244444,1602,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30023,Moakwa Peak West,50.12415454000006,-126.188628433,,,Island Mountain Ramblers
+island-snapshot:ID_30024,Mt. Abel,50.21190186500007,-126.3203038619999,1800,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30025,Mt. Abraham,50.18209444400003,-126.2835666669999,1676,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30026,Mt. Adam,50.12060744400003,-126.222809474,1729,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30027,Mt. Alava,49.89000397500007,-126.496665327,1621,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30028,Mt. Alston,50.01689166400007,-126.2253066279999,1743,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30029,Mt. Ashwood,50.30402157900005,-126.599615135,1744,Mount Ashwood (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30030,Mt. Bate,49.89000126300004,-126.473328943,1680,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30031,Mt. Cain,50.22833021400004,-126.326660488,,,Island Mountain Ramblers
+island-snapshot:ID_30032,Mt. Cain West,50.22741762900006,-126.327927453,,,Island Mountain Ramblers
+island-snapshot:ID_30033,Mt. Derby,50.43811085600004,-126.53938898,1646,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30034,Mt. Elliott,50.29080476700005,-126.494191399,1581,Mount Elliot,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30035,Mt. Grattan,49.90666341800005,-126.486665461,1550,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30036,Mt. Juliet,50.25810792400006,-126.171080522,1637,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30037,Mt. McKelvie,49.98811513200008,-126.580811768,1630,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30038,Mt. Nora,50.15419374900006,-126.113893219,1685,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30039,Mt. Palmerston,50.40749863700006,-126.337192677,1763,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30040,Mt. Peel,50.44551753200005,-126.460894973,1564,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30041,Mt. Romeo,50.25939071000005,-126.2081053859999,1637,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30042,Mt. Russell,50.38469714400003,-126.3633019439999,1740,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30043,Mt. Russell NW,50.38899408600008,-126.377659022,,,Island Mountain Ramblers
+island-snapshot:ID_30044,Mt. Russell South,50.36526965100006,-126.3697745859999,,,Island Mountain Ramblers
+island-snapshot:ID_30045,Mt. Sarai,50.20006944400006,-126.306127778,1646,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30046,Naka N1,50.38311755500007,-126.4913998119999,,,Island Mountain Ramblers
+island-snapshot:ID_30047,Naka N2,50.38377693000007,-126.486349876,,,Island Mountain Ramblers
+island-snapshot:ID_30048,Naka N3,50.38505232400007,-126.476503432,,,Island Mountain Ramblers
+island-snapshot:ID_30049,Naka Peak,50.37352314500004,-126.493674729,1706,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30050,Naka SE1,50.36897127200007,-126.4808563939999,,,Island Mountain Ramblers
+island-snapshot:ID_30051,Naka SE2,50.36751423100003,-126.476540705,,,Island Mountain Ramblers
+island-snapshot:ID_30052,Nathan Needles,50.02911880100004,-126.683387817,1658,Nathan Needles* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30053,North Blade,50.01132638200005,-126.677840883,,,Island Mountain Ramblers
+island-snapshot:ID_30054,Peak 1524,50.05606408900007,-126.734553734,1524,Peak 1524* (Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30055,Peak 1532,50.00217851800005,-126.559046192,1532,Peak 1532* (McKelvie Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30056,Peak 1534,50.41648918800007,-126.6363747459999,,,Island Mountain Ramblers
+island-snapshot:ID_30057,Peak 1535,49.98921666700005,-126.601183333,1535,Peak 1535* (McKelvie Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30058,Peak 1550,50.30366098000007,-126.3409667339999,,,Island Mountain Ramblers
+island-snapshot:ID_30059,Peak 1553,49.96718238800003,-126.491279391,1553,Peak 1553* (Sebalhal Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30060,Peak 1554,50.39978072600007,-126.648628676,1554,Z6* (Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30061,Peak 1561,50.33736655900003,-126.6658533,1561,Peak 1561* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30062,Peak 1583,50.04791183500004,-126.7087783919999,1583,Peak 1583* (Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30063,Peak 1592,50.01051666700005,-126.5469166669999,1592,Peak 1592* (McKelvie Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30064,Peak 1595,50.04268217800006,-126.725786612,1595,Peak 1595 *(Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30065,Peak 1599,50.01541698900007,-126.551623698,1599,Peak 1599* (McKelvie Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30066,Peak 1611,50.04755212900005,-126.727314677,1611,Peak 1611* (Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30067,Peak 1618,50.21369143800007,-126.296092196,1618,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30068,Peak 1632,50.04931616200008,-126.720533365,1632,Peak 1632* (Haihte Northwest Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30069,Peak 1668,50.35851137500003,-126.685842483,1668,Peak 1668* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30070,Peak 1677,50.34725661500005,-126.685771904,1677,Peak 1677* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30071,Peak 1704,50.35057040700008,-126.691612629,1704,Peak 1704* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30072,Peak 1737,50.10916640700003,-126.304955325,1737,Peak 1737* (Maquilla Outlier),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30073,Peak 1758,50.33892139100004,-126.647022797,1758,Peak 1758* (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30074,Peak 1766,50.33000305600007,-126.629994981,,,Island Mountain Ramblers
+island-snapshot:ID_30075,Peak 5005,50.02120555600004,-126.6047583329999,,,Island Mountain Ramblers
+island-snapshot:ID_30076,Peak 5800,50.31597548100007,-126.316252091,1768,Peak 5800* (Tlatlos Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30077,Perseus Peak,50.09954723600003,-126.287619268,1675,Perseus Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30078,Pinder Horn,50.19371724900003,-126.925357454,,,Island Mountain Ramblers
+island-snapshot:ID_30079,Pinder Peak,50.19500210000007,-126.930002322,1548,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30080,South Blades,50.00649444400005,-126.668825,1676,South Blades* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30081,Taurus Peak,50.12666900200003,-126.280951231,1548,Taurus Peak* (Schoen Ridge),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30082,The Pitchfork,50.01623238200006,-126.670674986,,,Island Mountain Ramblers
+island-snapshot:ID_30083,The Triplet,50.01752504400008,-126.672109047,,,Island Mountain Ramblers
+island-snapshot:ID_30084,Thumb Peak,49.90921884000005,-126.478411719,1615,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30085,Tlatlos Peak,50.33239372100007,-126.303738684,1685,Tlatlos Peak* (Tlatlos Range-SE of Pk 5800)),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30086,Tsitika Mountain,50.42669769500003,-126.6516973499999,1657,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30087,Victoria East Peak,50.03265694700008,-126.0857765539999,,,Island Mountain Ramblers
+island-snapshot:ID_30088,Watchtower Peak,50.08719400700005,-126.227189014,1740,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30089,Watchtower Peak NW,50.09360833000005,-126.238543979,,,Island Mountain Ramblers
+island-snapshot:ID_30090,Whiltilla Mountain,50.36638835400004,-126.705808469,1693,Whiltilla Mountain (Bonanza Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30091,Woss Mountain,50.05969393800007,-126.560304875,1594,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30092,Wosscairn,50.44535967100006,-126.650887128,1571,Wosscairn* (1km north of Tsitika Mtn),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30093,Ya'ai Peak,50.03937537200005,-126.68901176,1736,Ya'ai Peak* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_30094,Z6,50.06186587900004,-126.740095017,,,Island Mountain Ramblers
+island-snapshot:ID_30095,Zeballos Peak,50.09667101700006,-126.768892465,1576,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_40000,Victoria Peak,50.05434915900003,-126.101308291,2163,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_50000,Maquilla Peak,50.11214503300005,-126.339629811,1820,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_50001,Mt. Schoen,50.15863417400004,-126.2341878029999,1862,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_50002,Rugged Mountain,50.02510484500004,-126.677656133,1862,Rugged Mountain (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_50003,Sutton Peak,50.04099398500006,-126.2352028449999,1862,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_50004,Warden Peak,50.06227943700003,-126.096106623,1969,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60000,Barad-dur Mountain,50.16267228500004,-126.880079817,1505,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60001,Castle Mountain,50.43693948000004,-127.125671083,1343,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60002,Fools Peak,50.28431956500003,-126.670481319,1490,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60003,Fools Peak NW,50.29102206000005,-126.682316928,,,Island Mountain Ramblers
+island-snapshot:ID_60004,Fools Peak SW,50.27023508600007,-126.63898485,,,Island Mountain Ramblers
+island-snapshot:ID_60005,Genesis Mountain,50.18799338000008,-126.18821486,1486,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60006,Half Dome,50.06186078900004,-126.688259881,1365,Half Dome* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60007,Kaipit Peak,50.11533795000003,-126.708560773,1447,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60008,Karmutzen Mountain,50.35615957900006,-127.012014485,1426,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60009,Kilpala Peak,50.37205468800005,-127.138261401,,,Island Mountain Ramblers
+island-snapshot:ID_60010,Kokish Peak,50.38516965400004,-126.68152828,1363,Kokish Peak* (2km west of Catherine Pk),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60011,Kwois Peak,50.27564067000003,-127.1999035059999,1274,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60012,Merry Widow Mountain,50.33967712200007,-127.2848602019999,1405,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60013,Mook Peak,50.15193896800008,-126.861323721,1505,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60014,Mook Peak SE,50.14318700200005,-126.847105031,,,Island Mountain Ramblers
+island-snapshot:ID_60015,Mt. Cederstedt,50.44217519300003,-126.35894233,1379,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60016,Mt. Hoy,50.37925406100004,-126.848971031,1418,Mount Hoy (Hankin Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60017,Mt. Leiner,49.96208595500008,-126.57543192,1458,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60018,Mt. Markusen,50.24686479500008,-126.582542963,1439,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60019,Mt. Sir John,50.47046175000003,-126.6446237489999,1429,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60020,Mt. Wolfenden,50.42707026800008,-127.566185038,1274,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60021,Newcastle Ridge Peak,50.38504246300005,-126.02885801,1333,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60022,Peak 1271,50.26013519500003,-127.218595208,,,Island Mountain Ramblers
+island-snapshot:ID_60023,Peak 1285,50.37242671300004,-127.297874188,1285,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60024,Peak 1288,50.26241391300005,-127.238240866,,,Island Mountain Ramblers
+island-snapshot:ID_60025,Peak 1319,50.27825017900005,-127.2539077009999,,,Island Mountain Ramblers
+island-snapshot:ID_60026,Peak 1327,50.24847655800005,-126.9978589409999,1327,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60027,Peak 1340,49.89709425400008,-126.4109139509999,1340,Peak 1340* (4km E of Mt Bate),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60028,Peak 1370,50.36179940000005,-127.080771354,1370,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60029,Peak 1388,49.92865062800007,-126.317071323,,,Island Mountain Ramblers
+island-snapshot:ID_60030,Peak 1403,49.93579716200003,-126.347301613,,,Island Mountain Ramblers
+island-snapshot:ID_60031,Peak 1408,49.95495646600006,-126.367847678,,,Island Mountain Ramblers
+island-snapshot:ID_60032,Peak 1445,49.94266417100005,-126.4337374629999,1445,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60033,Peak 1446,49.98088984700007,-126.552150483,1446,Peak 1446* (McKelvie Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60034,Peak 1447,50.00188055600006,-126.67463785,1447,Peak 1447* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60035,Peak 1448,49.99443298600005,-126.675663871,1448,Peak 1448* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60036,Peak 1450,50.35839962600005,-126.572468857,1450,Peak 1450* (Tsitika area),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60037,Peak 1452,49.90735917600006,-126.506396738,1452,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60038,Peak 1453,49.95342411100006,-126.324451249,,,Island Mountain Ramblers
+island-snapshot:ID_60039,Peak 1456,49.91311742200003,-126.310833217,,,Island Mountain Ramblers
+island-snapshot:ID_60040,Peak 1503,49.91990020000003,-126.487295096,1503,Peak 1503* (Sebalhal Outliers),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60041,Peak 1504,50.17882874400004,-126.0936156229999,1504,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60042,Peak 1507,50.02666855100006,-126.523539431,1507,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60043,Peak 4400,50.35882007800006,-127.3230368599999,1341,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60044,Snowsaddle Mountain,50.24102346600006,-127.207975984,1400,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60045,The Stone Trolls,50.18258025400007,-126.900894393,1478,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60046,Tlakwa Mountain,50.31183657200006,-127.051278323,1457,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60047,Viking Dome,50.05008604900007,-126.68247942,1416,Viking Dome* (Haihte Range),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_60048,Zeballos Peak South,50.08221901800005,-126.775027555,,,Island Mountain Ramblers
+island-snapshot:ID_70000,Carter Peak,50.33987402900004,-127.5968326559999,1125,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_70001,Mt. Clark,50.36249745400005,-127.524803212,1056,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_70002,Mt. Pickering,50.37367638600006,-127.5665837879999,1013,,Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_70003,Nunatuk Mountain,50.19790318000003,-127.700930366,930,Nunatak Mountain (Muqin/Brooks Peninsula),Island Mountain Ramblers and the DMWAS-supplied peaks workbook
+island-snapshot:ID_80000,Doom Mountain,50.17131282100007,-127.767751187,787,Doom Mountain (Muqin/Brooks Peninsula),Island Mountain Ramblers and the DMWAS-supplied peaks workbook

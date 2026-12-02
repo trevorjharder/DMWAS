@@ -9,7 +9,7 @@ from .catalogue import (
     find_conflicts, lock_region, measurement, normalize_name, optional_text,
 )
 from .geography import BOUNDARY_VERSION, REGION_SLUG, district_boundary, parse_coordinate
-from .intake import MAX_UPLOAD_BYTES, commit_import, plan_rows, preview_upload
+from .intake import ISLAND_PEAKS_SOURCE, MAX_UPLOAD_BYTES, commit_import, plan_rows, preview_upload
 from .models import BackcountryRegion, Destination, DestinationAudit, DestinationName, DestinationSource, ImportBatch
 from .personal import STATUSES, activity_filter, can_log, lock_destinations, merge_personal_records, personal_states
 
@@ -138,12 +138,22 @@ def explore():
                                error=str(error), mountains=[], filters=args,
                                personal=personal, statuses=STATUSES), 400
     region = db.session.get(BackcountryRegion, REGION_SLUG)
+    map_enabled = region and region.enabled and region.boundary_version == BOUNDARY_VERSION
+    map_bounds = None
+    if map_enabled:
+        coverage = public_mountains().with_only_columns(
+            db.func.min(Destination.latitude), db.func.min(Destination.longitude),
+            db.func.max(Destination.latitude), db.func.max(Destination.longitude),
+        )
+        south, west, north, east = db.session.execute(coverage).one()
+        if south is not None:
+            map_bounds = [[south, west], [north, east]]
     visible = rows[:PAGE_SIZE]
     states = personal_states(g.current_user.id, [row.id for row in visible]) if personal else {}
     return render_template("backcountry/explore.html", title="Explore mountains",
                            mountains=visible, page=page, filters=args, personal=personal,
                            states=states, statuses=STATUSES, more=len(rows) > PAGE_SIZE, region=region,
-                           map_enabled=region and region.enabled and region.boundary_version == BOUNDARY_VERSION,
+                           map_enabled=map_enabled, map_bounds=map_bounds,
                            basemap=BASEMAP)
 
 
@@ -214,6 +224,16 @@ def _verify_version(entry):
         abort(409, description="This record changed. Reload the page before editing.")
 
 
+def _approved_island_location(entry, fields):
+    if entry is None:
+        return False
+    sources = db.session.scalars(db.select(DestinationSource).filter_by(
+        destination_id=entry.id, source=ISLAND_PEAKS_SOURCE,
+    ))
+    return any(source.payload["latitude"] == fields["latitude"] and
+               source.payload["longitude"] == fields["longitude"] for source in sources)
+
+
 def _change_fields(entry=None):
     fields = destination_fields(request.form)
     status = request.form.get("status")
@@ -227,7 +247,7 @@ def _change_fields(entry=None):
         ))) and not fields["attribution"]:
             raise ValueError("Record attribution before publishing an imported mountain.")
     error = boundary_error(fields)
-    if error:
+    if error and not _approved_island_location(entry, fields):
         raise ValueError(error)
     name_key = normalize_name(fields["name"])
     if error := find_conflicts({name_key}, fields, excluding_id=entry.id if entry else None):

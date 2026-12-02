@@ -62,6 +62,12 @@ Recheck versions and service identity when the database deployment changes. [Pos
 - Test active, expired and renewed accounts, history and individual links, disclosure limits and first-party export with synthetic records. The hosted Phase 01 geographic flag was off at the last check. No outgoing email is needed to accept the Phase 02 workflows.
 - Turn `BACKCOUNTRY_PERSONAL_ENABLED` off for application rollback. Keep the additive tables to preserve personal data. A schema downgrade to `e1bca7604d12` drops personal records and share links and requires a verified backup and separate approval.
 
+## Island peaks on MAIN
+
+- The approved snapshot combines the 157 KMZ points with 114 matched workbook elevations and the workbook name variants. It includes the 56 points beyond the province’s district boundary. The public map still displays that boundary. The snapshot omits personal ascent history and KMZ descriptions.
+- Deploy the application to the Railway `Testing` web service. In that service, run `flask --app app publish-island-peaks` to preview the import and `flask --app app publish-island-peaks --apply` to publish it. The preview rolls back its transaction. Repeating the publish command preserves existing records and moderation decisions. A conflict aborts the whole snapshot for review. No new schema migration is needed.
+- Verify that the public `/api/backcountry/mountains` returns all 157 snapshot peaks, including the southernmost point, and that `/explore` opens with the full catalogue in view.
+
 ## Future release workflow
 
 1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.
