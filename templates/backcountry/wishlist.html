@@ -1,0 +1,22 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% from "backcountry/_personal_parts.html" import destination_link, pages %}
+{% block content %}
+<section class="bc-shell">
+  <p><a href="{{ url_for('.dashboard') }}">My Backcountry</a></p>
+  <header class="bc-header"><h1>My wishlist</h1></header>
+  {% if rows %}
+  <ul class="bc-result-list">
+    {% for wish in rows %}
+    <li>
+      <h2>{{ destination_link(mountains.get(wish.destination_id)) }}</h2>
+      <form method="post" action="{{ url_for('.remove_wish', destination_id=wish.destination_id) }}">
+        {{ csrf() }}<button class="bc-secondary" type="submit">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>No mountains on this page.</p>{% endif %}
+  {{ pages('.wishlist', page, more) }}
+</section>
+{% endblock %}

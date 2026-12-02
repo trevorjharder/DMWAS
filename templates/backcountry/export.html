@@ -1,0 +1,12 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% block content %}
+<section class="bc-shell bc-profile">
+  {% if can_use_backcountry %}<p><a href="{{ url_for('.dashboard') }}">My Backcountry</a></p>{% endif %}
+  <header class="bc-header"><h1>Export my Backcountry data</h1></header>
+  <p>Download your ascents, private notes and wishlist as a JSON file. For unavailable mountains, the export keeps your record and leaves out the mountain details.</p>
+  <form method="post" class="bc-actions">
+    {{ csrf() }}<button class="bc-button" type="submit">Download my data</button>
+  </form>
+</section>
+{% endblock %}

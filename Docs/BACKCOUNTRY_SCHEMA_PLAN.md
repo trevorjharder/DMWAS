@@ -33,6 +33,10 @@ Revision `e1bca7604d12` follows `c09f6a7b8c9d`. It is additive and seeds only th
 
 Longitude and latitude are range-checked. The application applies an exact point-in-polygon test plus a 25 m edge review band. The source key and reviewed source ID form a database key. The preview retains file checksum, licence, boundary version and per-row decisions. Applying a batch under a region write lock rechecks its version before adding drafts or refreshing source provenance. It never overwrites the curated destination fields. A merge keeps the original destination as a tombstone and repoints current source references to the survivor. [Models](../backcountry/models.py), [Source intake](../backcountry/intake.py)
 
+## Phase 02 implementation
+
+Revision `f2bca9921e45` follows `e1bca7604d12` and adds ascents, a wishlist join table and one optional history-link record per owner. Ascents store date precision and only known year, month and day components. A per-owner create key makes retries idempotent while allowing multiple entries on the same mountain. The wishlist key is owner and destination. Ascent edits and deletions use version checks. Catalogue merges move ascents and consolidate wishlist duplicates within the same transaction. Permanent account deletion removes the associated personal rows and links. Downgrading removes the three Phase 02 tables and retains the geographic catalogue. [Migration](../migrations/versions/f2bca9921e45_backcountry_personal_recreation.py)
+
 ## Constraints and indexes
 
 - Use typed non-null foreign keys on required relationships, unique slug and source-system/source-ID keys, unique position within ordered collections, and unique key pairs for wishlist, vote, bookmarks and participants. Merge records transactionally, remap dependent relationships and preserve aliases, slugs and review history. Constrain legal state values and require checkable invariants on coordinates, dates, dimensions and nonnegative counts.

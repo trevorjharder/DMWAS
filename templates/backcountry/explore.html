@@ -7,10 +7,25 @@
     <p>{{ region.name if region else 'Regional District of Mount Waddington' }}</p>
     <h1>Explore mountains</h1>
   </header>
+  {% if personal %}
+  <nav class="bc-actions" aria-label="Backcountry activity">
+    <a class="bc-secondary" href="{{ url_for('backcountry_personal.dashboard') }}">My Backcountry</a>
+  </nav>
+  {% endif %}
   <form class="bc-filters" id="mountain-filters" action="{{ url_for('.explore') }}" method="get">
     <label>Mountain name or alias <input name="q" type="search" value="{{ filters.get('q', '') }}" maxlength="100"></label>
     <label>Minimum elevation (m) <input name="min_elevation" type="number" min="0" max="9000" step="any" value="{{ filters.get('min_elevation', '') }}"></label>
     <label>Minimum prominence (m) <input name="min_prominence" type="number" min="0" max="9000" step="any" value="{{ filters.get('min_prominence', '') }}"></label>
+    {% if personal %}
+    <label>My peak status
+      <select name="status">
+        <option value="">All mountains</option>
+        {% for value, label in statuses.items() %}
+        <option value="{{ value }}" {% if filters.get('status') == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
     <button class="bc-button" type="submit">Search</button>
   </form>
   {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
@@ -21,7 +36,8 @@
       <button type="button" id="mountain-map-location" class="bc-secondary" hidden>Use my location</button>
     </div>
     <div id="mountain-map" class="bc-map" aria-label="Map of published mountains" aria-describedby="mountain-map-status"
-         data-boundary="{{ url_for('.boundary_api') }}" data-mountains="{{ url_for('.mountain_api') }}"
+         data-boundary="{{ url_for('.boundary_api') }}"
+         data-mountains="{{ url_for('backcountry_personal.map_markers') if personal else url_for('.mountain_api') }}"
          data-basemap="{{ basemap }}"></div>
     <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>
   </div>
@@ -31,7 +47,14 @@
     {% if mountains %}
     <ul class="bc-result-list">
       {% for mountain in mountains %}
-      <li><h3><a href="{{ url_for('.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></h3>{{ facts(mountain) }}</li>
+      <li>
+        <h3><a href="{{ url_for('.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></h3>
+        {% if personal %}
+        {% set state = states[mountain.id] %}
+        <p class="bc-peak-status bc-peak-status--{{ state.status }}">{{ state.label }}{% if state.status == 'bagged' and state.wished %} · On wishlist{% endif %}</p>
+        {% endif %}
+        {{ facts(mountain) }}
+      </li>
       {% endfor %}
     </ul>
     {% if page > 1 or more %}

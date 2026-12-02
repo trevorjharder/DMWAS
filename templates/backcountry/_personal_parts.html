@@ -1,0 +1,14 @@
+{% macro destination_link(mountain) -%}
+  {% if mountain %}<a href="{{ url_for('backcountry.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a>
+  {% else %}Mountain unavailable{% endif %}
+{%- endmacro %}
+
+{% macro pages(endpoint, page, more, token=none) -%}
+  {% if page > 1 or more %}
+  {% set args = {'token': token} if token else {} %}
+  <nav class="bc-pagination" aria-label="Result pages">
+    {% if page > 1 %}<a href="{{ url_for(endpoint, page=page - 1, **args) }}">Previous page</a>{% endif %}
+    {% if more %}<a href="{{ url_for(endpoint, page=page + 1, **args) }}">Next page</a>{% endif %}
+  </nav>
+  {% endif %}
+{%- endmacro %}

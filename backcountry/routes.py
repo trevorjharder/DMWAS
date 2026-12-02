@@ -11,6 +11,7 @@ from .catalogue import (
 from .geography import BOUNDARY_VERSION, REGION_SLUG, district_boundary, parse_coordinate
 from .intake import MAX_UPLOAD_BYTES, commit_import, plan_rows, preview_upload
 from .models import BackcountryRegion, Destination, DestinationAudit, DestinationName, DestinationSource, ImportBatch
+from .personal import STATUSES, activity_filter, can_log, lock_destinations, merge_personal_records, personal_states
 
 bp = Blueprint("backcountry", __name__)
 PAGE_SIZE = 20
@@ -63,7 +64,7 @@ def public_fields(mountain):
         "prominence_m": mountain.prominence_m,
         "isolation_km": mountain.isolation_km,
         "range_name": mountain.range_name,
-        "url": url_for(".mountain", slug=mountain.slug),
+        "url": url_for("backcountry.mountain", slug=mountain.slug),
     }
 
 
@@ -123,18 +124,25 @@ def page_number():
 
 @bp.get("/explore")
 def explore():
-    args = {key: request.args[key] for key in ("q", "min_elevation", "min_prominence") if key in request.args}
+    personal = can_log(g.current_user)
+    keys = ("q", "min_elevation", "min_prominence", "status") if personal else ("q", "min_elevation", "min_prominence")
+    args = {key: request.args[key] for key in keys if key in request.args}
     try:
         page = page_number()
-        query = filter_mountains(args).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)
+        query = filter_mountains(args)
+        if personal:
+            query = activity_filter(query, g.current_user.id, args.get("status"))
+        rows = db.session.scalars(query.offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1)).all()
     except ValueError as error:
         return render_template("backcountry/explore.html", title="Explore mountains",
-                               error=str(error), mountains=[], filters=args), 400
-    rows = db.session.scalars(query).all()
+                               error=str(error), mountains=[], filters=args,
+                               personal=personal, statuses=STATUSES), 400
     region = db.session.get(BackcountryRegion, REGION_SLUG)
+    visible = rows[:PAGE_SIZE]
+    states = personal_states(g.current_user.id, [row.id for row in visible]) if personal else {}
     return render_template("backcountry/explore.html", title="Explore mountains",
-                           mountains=rows[:PAGE_SIZE], page=page, filters=args,
-                           more=len(rows) > PAGE_SIZE, region=region,
+                           mountains=visible, page=page, filters=args, personal=personal,
+                           states=states, statuses=STATUSES, more=len(rows) > PAGE_SIZE, region=region,
                            map_enabled=region and region.enabled and region.boundary_version == BOUNDARY_VERSION,
                            basemap=BASEMAP)
 
@@ -145,8 +153,9 @@ def mountain(slug):
     if merged:
         return redirect(url_for(".mountain", slug=entry.slug), code=302)
     region = db.session.get(BackcountryRegion, REGION_SLUG)
+    state = personal_states(g.current_user.id, [entry.id])[entry.id] if can_log(g.current_user) else None
     return render_template("backcountry/mountain.html", title=entry.name, mountain=entry,
-                           aliases=public_aliases(entry.id), region=region)
+                           aliases=public_aliases(entry.id), region=region, state=state)
 
 
 @bp.get("/api/backcountry/mountains")
@@ -239,6 +248,8 @@ def _archive(entry, action):
 def _merge(origin, target):
     if origin.id == target.id or origin.status == "merged" or target.status in {"merged", "archived"}:
         raise ValueError("Choose a different, active catalogue record as the merge target.")
+    lock_destinations(origin.id, target.id)
+    merge_personal_records(origin.id, target.id)
     target_names = set(db.session.scalars(db.select(DestinationName.search_name).where(
         DestinationName.destination_id == target.id
     )))

@@ -38,6 +38,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from activities import register_activities
+from backcountry.personal import delete_personal_records
+from backcountry.personal_routes import EXPORT_ENDPOINT, bp as backcountry_personal_blueprint
 from backcountry.routes import bp as backcountry_blueprint
 from activity_models import anonymize_activity_member
 from extensions import db
@@ -647,6 +649,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         ),
         ACTIVITY_ACTIONS_PER_MINUTE=30,
         BACKCOUNTRY_GEOGRAPHIC_ENABLED=_environment_flag("BACKCOUNTRY_GEOGRAPHIC_ENABLED", False),
+        BACKCOUNTRY_PERSONAL_ENABLED=_environment_flag("BACKCOUNTRY_PERSONAL_ENABLED", False),
         MAX_CONTENT_LENGTH=4 * 1024 * 1024,
         DIRECTORY_REQUESTS_PER_MINUTE=60,
         COMMUNITY_MESSAGING_ENABLED=_environment_flag(
@@ -689,8 +692,12 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
     def protect_post_requests() -> None:
         if request.blueprint == "backcountry" and not app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"]:
             abort(404)
+        if request.blueprint == "backcountry_personal" and not app.config["BACKCOUNTRY_PERSONAL_ENABLED"]:
+            abort(404)
         if request.method != "POST":
             return
+        if request.blueprint == "backcountry_personal":
+            request.max_content_length = 24 * 1024
         if request.blueprint == "messaging":
             request.max_content_length = 24 * 1024
         expected_token = session.get("csrf_token")
@@ -706,6 +713,16 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         user = g.current_user
         if user and _expire_membership_if_due(user):
             db.session.commit()
+        if session.get("backcountry_export_only"):
+            if has_capability(user, Capability.ACCOUNT_ACCESS):
+                session.pop("backcountry_export_only", None)
+            elif not app.config["BACKCOUNTRY_PERSONAL_ENABLED"] or not has_capability(
+                user, Capability.BACKCOUNTRY_EXPORT
+            ):
+                session.clear()
+                g.current_user = None
+            elif request.endpoint not in {EXPORT_ENDPOINT, "logout"}:
+                g.current_user = None
 
     @app.before_request
     def limit_directory_access():
@@ -748,7 +765,15 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return {
             "current_user": current_user,
             "can_access_resources": has_capability(current_user, Capability.ACCOUNT_ACCESS),
-            "can_manage_profile": has_capability(current_user, Capability.PROFILE_MANAGEMENT),
+            "can_manage_profile": not session.get("backcountry_export_only") and has_capability(
+                current_user, Capability.PROFILE_MANAGEMENT
+            ),
+            "can_use_backcountry": app.config["BACKCOUNTRY_PERSONAL_ENABLED"] and has_capability(
+                current_user, Capability.BACKCOUNTRY_PERSONAL
+            ),
+            "can_export_backcountry": app.config["BACKCOUNTRY_PERSONAL_ENABLED"] and has_capability(
+                current_user, Capability.BACKCOUNTRY_EXPORT
+            ),
             "can_review_members": can_review_members,
             "can_read_messages": app.config["COMMUNITY_MESSAGING_ENABLED"] and history_access(current_user),
             "can_request_renewal": has_capability(current_user, Capability.RENEWAL_REQUEST),
@@ -773,7 +798,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        if (request.blueprint in {"activities", "registrations", "messaging", "backcountry"}
+        if (request.blueprint in {"activities", "registrations", "messaging", "backcountry", "backcountry_personal"}
                 or request.path.startswith(("/member", "/api/community", "/admin/community"))):
             response.headers["Cache-Control"] = "private, no-store"
             response.vary.add("Cookie")
@@ -952,6 +977,13 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
                     if destination.startswith("/") and not destination.startswith("//"):
                         return redirect(destination)
                     return redirect(url_for("member_resources"))
+                if (app.config["BACKCOUNTRY_PERSONAL_ENABLED"]
+                        and destination == url_for(EXPORT_ENDPOINT)
+                        and has_capability(user, Capability.BACKCOUNTRY_EXPORT)):
+                    session.clear()
+                    session["user_id"] = user.id
+                    session["backcountry_export_only"] = True
+                    return redirect(url_for(EXPORT_ENDPOINT))
                 can_renew = has_capability(user, Capability.RENEWAL_REQUEST)
                 has_history = (
                     app.config["COMMUNITY_MESSAGING_ENABLED"] and history_access(user)
@@ -1797,6 +1829,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         member_name = member.full_name
         detach_member_registrations(member.id)
         forget_network_member(member.id)
+        delete_personal_records(member.id)
         MembershipDetails.query.filter_by(user_id=member.id).delete(
             synchronize_session=False
         )
@@ -2088,6 +2121,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         click.echo("Administrator account created.")
 
     app.register_blueprint(backcountry_blueprint)
+    app.register_blueprint(backcountry_personal_blueprint)
     register_activities(app, User=User, CommunityProfile=CommunityProfile, MembershipDetails=MembershipDetails,
                         MembershipTerm=MembershipTerm, login_required=login_required,
                         admin_required=admin_required)

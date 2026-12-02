@@ -63,6 +63,20 @@ The regression command ran in the repository's virtual environment with a unique
 
 The PostgreSQL check ran `initdb` and `pg_ctl` on local loopback, then used Flask-Migrate's `upgrade(revision="c09f6a7b8c9d")`, `upgrade()`, `check()`, `downgrade(revision="c09f6a7b8c9d")`, `upgrade()` and `check()`. The Windows subprocess runner redirected helper output to a file because the detached server kept captured pipes open on the first attempt. The browser check ran against a separate local Flask process with a temporary file-backed SQLite database. MAIN deployment, accessibility acceptance with the owner, full recovery rehearsal and external production checks remain pending.
 
+## Phase 02 verification
+
+- Phase 01 baseline on commit `6f8b9e0` passed all 10 geographic tests before Phase 02 edits.
+- The two Backcountry modules reported 19 passing tests in 19.69 seconds. These covered date precision, unique versus total counts, duplicate submission, wishlist precedence, sharing and revocation, cross-account and administrator denials, renewal, export redaction, and record handling on merge and account deletion.
+- Disposable loopback PostgreSQL 18 passed migration to `f2bca9921e45`, schema checks, downgrade and re-upgrade. A prior user and mountain survived. Two concurrent copies of one ascent submission both returned success and persisted one ascent.
+- Local Edge checks at 1440 px and 390 px used synthetic records. The desktop flow added a wishlist entry, opened the log form from the marker, saved an ascent and returned to the updated Bagged marker. Both viewport sizes showed the correct dashboard counts and downloaded the JSON export. External tile requests were disabled in this run. Phase 01 verified tile delivery separately.
+- Full regression result: 196 passed in 226.70 seconds, with six existing SQLite expression-index reflection warnings.
+
+The tests ran from the DMWAS root with a temporary SQLite base directory and outbound configuration cleared. The focused command selected `tests/test_backcountry_personal.py tests/test_backcountry_geography.py` in place of `tests`.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short --basetemp $isolatedTemp tests
+```
+
 ## Functional and negative scenarios
 
 | Phase | Automated coverage | Manual or integration acceptance |

@@ -23,6 +23,9 @@ class Capability(str, Enum):
     ACTIVITY_MANAGEMENT = "activity_management"
     CONVERSATION_READ = "conversation_read"
     MESSAGE_SEND = "message_send"
+    BACKCOUNTRY_PERSONAL = "backcountry_personal"
+    BACKCOUNTRY_SHARE = "backcountry_share"
+    BACKCOUNTRY_EXPORT = "backcountry_export"
 
 
 class MembershipDetailsLike(Protocol):
@@ -106,6 +109,9 @@ def has_capability(
     if user is None:
         return False
 
+    if capability is Capability.BACKCOUNTRY_EXPORT:
+        return user.id is not None and user.status in {"active", "inactive", "expired"}
+
     if capability is Capability.PROFILE_MANAGEMENT:
         return user.status in {"active", "inactive", "expired"}
 
@@ -120,12 +126,14 @@ def has_capability(
     active_adult = is_adult_member(user, today)
     user_id = user.id
 
-    if capability in {Capability.ACCOUNT_ACCESS, Capability.ACTIVITY_REGISTRATION}:
+    if capability in {Capability.ACCOUNT_ACCESS, Capability.ACTIVITY_REGISTRATION,
+                      Capability.BACKCOUNTRY_PERSONAL}:
         return active_member
     if capability in {
         Capability.ACTIVITY_PROPOSAL,
         Capability.ADULT_DIRECTORY,
         Capability.ADULT_MESSAGING,
+        Capability.BACKCOUNTRY_SHARE,
     }:
         return active_adult
     if capability is Capability.ADMIN_REVIEW:

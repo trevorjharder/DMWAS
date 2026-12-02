@@ -1,12 +1,12 @@
 # Backcountry Hub progress
 
-PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-implementation-roadmap-and-acceptance-gates). The owner authorized Phase 01 on November 30, 2026. Implementation started from `6d8eaa4` (Phase 00). The Phase 01 changes are in the local checkout.
+PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-implementation-roadmap-and-acceptance-gates). The owner authorized Phase 01 on November 30, 2026. Implementation started from `6d8eaa4` (Phase 00). Phase 01 is committed at `6f8b9e0`. The owner authorized Phase 02 after verifying the Phase 01 baseline.
 
 | Release | Phase | Status | Acceptance evidence or required result |
 | --- | --- | --- | --- |
 | 1 Discovery and personal recreation | 00 Audit | Closed for Phase 01 kickoff | Seven documents drafted and local baseline run. Source files, crosswalk and initial boundary checked. Railway aliases, same-environment database and MAIN PostGIS absence verified. Dataset reuse, naming and boundary handling remain open. Review technical plan and governance gates. |
 | 1 | 01 Geographic foundation | Implemented locally. MAIN and owner acceptance pending. | Portable points, reviewable imports, district map, public catalogue and administrator editor. Real-source publication requires source clearance. |
-| 1 | 02 Peak bagging | Not started | Unique peak counts, ownership and expiry/export regression. |
+| 1 | 02 Peak bagging | Implemented locally. Hosted acceptance pending. | Ascent and wishlist ownership, date precision, personal markers, sharing, expiry and export. |
 | 2 Community knowledge | 03 Moderation foundation | Not started | Scoped review, hidden pending content, safe revisions and immediate suppression. |
 | 2 | 04 Trip reports | Not started | Multi-peak and unsuccessful trips, independent attachment approval and approved profile links. |
 | 2 | 05 GPS library | Not started | Safe parsing, missing-data semantics, disconnected segments, protected downloads and planned styling. |
@@ -26,6 +26,13 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 - On November 30, 2026 the owner confirmed Testing is MAIN and Production is MAIN-MAIN. The Testing web service references its Postgres service. A read-only check identified PostgreSQL 18.6, Alembic head `c09f6a7b8c9d`, and no available or installed PostGIS. Email recipient isolation and recovery remain unverified. [Deployment evidence](BACKCOUNTRY_DEPLOYMENT.md#main-database-verification)
 - Phase 00 involved documentation and read-only inspection, including isolated local tests. No dataset import, feature changes, migrations, dependency installation, provisioning, production data access, push or deployment occurred. [Risk register](BACKCOUNTRY_RISK_REGISTER.md)
 - The owner authorized Phase 01. Dataset reuse and recovery remain release dependencies.
+
+## Phase 02 record
+
+- The owner authorized implementation after a clean Phase 01 check. All 10 Phase 01 geographic tests passed before implementation. The Phase 01 revision had already reached MAIN with its geographic flag off. Hosted acceptance and real-data clearance remain open.
+- Added active-member ascent forms, private notes, multiple ascents per mountain, independent wishlists, personal map markers and filters, dashboard totals and milestones. Record a reminder for a later trip report. Phase 04 provides report creation.
+- Added member-only sharing by individually revocable links or an explicitly enabled history link. Both accounts must remain active adult members. Added scoped export sign-in after expiry, with current catalogue visibility applied to third-party data. [Technical plan](BACKCOUNTRY_TECHNICAL_PLAN.md#phase-02-implementation)
+- The local revision adds personal tables and supports catalogue merges and account deletion. [Schema](BACKCOUNTRY_SCHEMA_PLAN.md#phase-02-implementation), [verification](BACKCOUNTRY_TEST_PLAN.md#phase-02-verification), [rollout](BACKCOUNTRY_DEPLOYMENT.md#phase-02-rollout)
 
 ## Phase 01 record
 

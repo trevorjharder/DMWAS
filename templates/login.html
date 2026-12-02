@@ -41,6 +41,14 @@
     <p class="auth-card__footnote">
       <a href="{{ url_for('forgot_password') }}">Forgot your password?</a>
     </p>
+    {% if config.BACKCOUNTRY_PERSONAL_ENABLED %}
+      {% set export_path = url_for('backcountry_personal.export') %}
+      {% if request.args.get('next') == export_path %}
+      <p class="auth-card__footnote">Sign in with your account to download your own Backcountry records.</p>
+      {% else %}
+      <p class="auth-card__footnote"><a href="{{ export_path }}">Export my Backcountry data</a></p>
+      {% endif %}
+    {% endif %}
     <p class="auth-card__footnote">
       Need an account?
       <a href="{{ url_for('membership_request') }}">Request member access</a>

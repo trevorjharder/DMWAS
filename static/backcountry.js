@@ -15,11 +15,40 @@
     return response.json();
   }
 
+  function personalLabel(mountain) {
+    if (!mountain.personal) {
+      return "";
+    }
+    const { label, status, wished } = mountain.personal;
+    return status === "bagged" && wished ? label + " · On wishlist" : label;
+  }
+
+  function markerIcon(mountain) {
+    if (!mountain.personal) {
+      return null;
+    }
+    const indicators = { unbagged: "○", wishlist: "★", bagged: "✓" };
+    const state = mountain.personal.status;
+    const symbol = Object.hasOwn(indicators, state) ? indicators[state] : indicators.unbagged;
+    const kind = Object.hasOwn(indicators, state) ? state : "unbagged";
+    const mark = document.createElement("span");
+    mark.className = "bc-peak-marker bc-peak-marker--" + kind;
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = symbol;
+    return L.divIcon({ className: "bc-marker-shell", html: mark, iconSize: [28, 28], iconAnchor: [14, 14] });
+  }
+
   function popupFor(mountain) {
     const popup = document.createElement("div");
     const heading = document.createElement("strong");
     heading.textContent = mountain.name;
     popup.append(heading);
+    const label = personalLabel(mountain);
+    if (label) {
+      const state = document.createElement("p");
+      state.textContent = label;
+      popup.append(state);
+    }
     const details = [
       [mountain.elevation_m, "Elevation", "m"],
       [mountain.prominence_m, "Prominence", "m"],
@@ -36,6 +65,13 @@
     link.href = mountain.url;
     link.textContent = "View mountain";
     popup.append(link);
+    if (mountain.bag_url) {
+      const bag = document.createElement("a");
+      bag.className = "bc-map-bag";
+      bag.href = mountain.bag_url;
+      bag.textContent = mountain.personal.ascents ? "Record another ascent" : "Bag this peak";
+      popup.append(bag);
+    }
     return popup;
   }
 
@@ -106,10 +142,13 @@
         const occupied = [];
         const points = data.mountains.map((mountain) => {
           const point = [mountain.latitude, mountain.longitude];
-          const marker = L.marker(point, { alt: mountain.name, title: mountain.name });
+          const title = [mountain.name, personalLabel(mountain)].filter(Boolean).join(" · ");
+          const icon = markerIcon(mountain);
+          const marker = L.marker(point, { alt: title, title, ...(icon ? { icon } : {}) });
+          marker.on("add", () => marker.getElement()?.setAttribute("aria-label", title));
           const label = document.createElement("span");
-          label.textContent = mountain.name;
-          marker.bindTooltip(label, labelOptions(map, point, mountain.name, occupied));
+          label.textContent = title;
+          marker.bindTooltip(label, labelOptions(map, point, title, occupied));
           marker.bindPopup(popupFor(mountain));
           return marker;
         });

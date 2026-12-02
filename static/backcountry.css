@@ -45,6 +45,7 @@
 }
 
 .bc-filters input,
+.bc-filters select,
 .bc-form input:not([type="checkbox"]),
 .bc-form select,
 .bc-form textarea {
@@ -305,6 +306,54 @@
   padding: 0.55rem;
   border-bottom: 1px solid var(--bc-line);
   overflow-wrap: anywhere;
+}
+
+.bc-personal-totals dd {
+  font-size: 1.4rem;
+}
+
+.bc-peak-status {
+  display: inline-block;
+  border-radius: 0.25rem;
+  padding: 0.17rem 0.48rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.bc-peak-status--unbagged {
+  color: #30363b;
+  background: #e5e8eb;
+}
+
+.bc-peak-status--wishlist {
+  color: #5d3506;
+  background: #ffedcd;
+}
+
+.bc-peak-status--bagged {
+  color: #153e2d;
+  background: #dbefe3;
+}
+
+.bc-peak-marker {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #172d2766;
+  color: white;
+  font: 700 16px/1 system-ui, sans-serif;
+}
+
+.bc-peak-marker--unbagged { background: #5b646b; }
+.bc-peak-marker--wishlist { background: #9a5a08; }
+.bc-peak-marker--bagged { background: #226247; }
+
+.bc-map .bc-map-bag {
+  display: block;
 }
 
 @media (max-width: 38rem) {

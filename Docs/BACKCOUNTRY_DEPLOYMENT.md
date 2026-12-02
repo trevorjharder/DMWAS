@@ -56,6 +56,12 @@ Recheck versions and service identity when the database deployment changes. [Pos
 - For application rollback, turn the flag off, verify direct URLs return 404, and redeploy the prior compatible application. Additive tables can remain. Downgrading to `c09f6a7b8c9d` removes all Phase 01 catalogue, audit and import records. Protect the data in an independently verified backup and obtain approval before a live downgrade.
 - For a fresh local development database, use the existing `python -m flask --app app db upgrade` command with a new disposable SQLite database URL. Set `BACKCOUNTRY_GEOGRAPHIC_ENABLED=true` only on that local app and open `/explore`. Import a synthetic CSV or workbook via `/admin/backcountry/imports` as an active administrator, apply reviewed rows, and publish a draft from its editor.
 
+## Phase 02 rollout
+
+- The local migration is `f2bca9921e45`. Confirm MAIN identity, backup and restore readiness and the isolated deployment path before live changes. Apply migrations to MAIN and verify the revision before enabling both Backcountry flags for synthetic acceptance.
+- Test active, expired and renewed accounts, history and individual links, disclosure limits and first-party export with synthetic records. The hosted Phase 01 geographic flag was off at the last check. No outgoing email is needed to accept the Phase 02 workflows.
+- Turn `BACKCOUNTRY_PERSONAL_ENABLED` off for application rollback. Keep the additive tables to preserve personal data. A schema downgrade to `e1bca7604d12` drops personal records and share links and requires a verified backup and separate approval.
+
 ## Future release workflow
 
 1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.

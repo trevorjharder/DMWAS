@@ -1,0 +1,87 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% from "backcountry/_personal_parts.html" import destination_link, pages %}
+{% block content %}
+<section class="bc-shell">
+  <header class="bc-header"><h1>My Backcountry</h1></header>
+  <nav class="bc-actions" aria-label="Personal recreation">
+    {% if geography_enabled %}<a class="bc-button" href="{{ url_for('backcountry.explore') }}">Explore mountains</a>{% endif %}
+    <a class="bc-secondary" href="{{ url_for('.wishlist') }}">My wishlist</a>
+    <a class="bc-secondary" href="{{ url_for('.export') }}">Export my data</a>
+  </nav>
+  <dl class="bc-facts bc-personal-totals">
+    <div><dt>Unique peaks</dt><dd id="unique-peaks">{{ unique }}</dd></div>
+    <div><dt>Total ascents</dt><dd id="total-ascents">{{ total }}</dd></div>
+    <div><dt>Wishlist</dt><dd id="wishlist-total">{{ wish_count }}</dd></div>
+  </dl>
+  {% if unique %}
+  <section aria-labelledby="my-milestones" class="bc-card">
+    <h2 id="my-milestones">Milestones</h2>
+    <ul>
+      <li>First summit</li>
+      {% if unique >= 10 %}<li>Ten unique peaks</li>{% endif %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="bc-results" aria-labelledby="my-ascents">
+    <h2 id="my-ascents">My ascents</h2>
+    {% if rows %}
+    <ul class="bc-result-list">
+      {% for ascent in rows %}
+      <li>
+        <h3>{{ destination_link(mountains.get(ascent.destination_id)) }}</h3>
+        <p>{{ dates(ascent) }}</p>
+        {% if ascent.report_later %}<p>Trip report reminder</p>{% endif %}
+        <a href="{{ url_for('.edit_ascent', ascent_id=ascent.id) }}">Edit ascent</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif page <= 1 %}
+    <p>Record an ascent from a mountain profile or map marker to start your log.</p>
+    {% else %}
+    <p>No ascents on this page.</p>
+    {% endif %}
+    {{ pages('.dashboard', page, more) }}
+  </section>
+
+  {% if annual %}
+  <section class="bc-card" aria-labelledby="annual-activity">
+    <h2 id="annual-activity">Annual activity</h2>
+    <dl class="bc-facts">
+      {% for year, count in annual %}
+      <div><dt>{{ year }}</dt><dd>{{ count }} {{ 'ascent' if count == 1 else 'ascents' }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+
+  {% if wanted %}
+  <section class="bc-card" aria-labelledby="dashboard-wishlist">
+    <h2 id="dashboard-wishlist">Recently added to wishlist</h2>
+    <ul>{% for item in wanted %}<li>{{ destination_link(wish_names.get(item.destination_id)) }}</li>{% endfor %}</ul>
+    <a href="{{ url_for('.wishlist') }}">View full wishlist</a>
+  </section>
+  {% endif %}
+
+  {% if can_share %}
+  <section class="bc-card" aria-labelledby="ascent-sharing">
+    <h2 id="ascent-sharing">Shared ascent history</h2>
+    <p>Only ascents marked for shared history appear here. Notes and wishlist entries stay private.</p>
+    {% if history %}
+    <div class="bc-form">
+      <label>History link for active adult members
+        <input type="url" readonly value="{{ url_for('.shared_history', token=history.token, _external=true) }}">
+      </label>
+    </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('.update_history_share') }}" class="bc-form">
+      {{ csrf() }}
+      <button class="bc-secondary" name="action" value="{{ 'disable' if history else 'enable' }}" type="submit">
+        {{ 'Revoke history link' if history else 'Create history link' }}
+      </button>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

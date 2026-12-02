@@ -1,5 +1,5 @@
 {% extends "backcountry/layout.html" %}
-{% from "backcountry/_parts.html" import facts %}
+{% from "backcountry/_parts.html" import csrf, facts with context %}
 {% block content %}
 <article class="bc-shell bc-profile">
   <p><a href="{{ url_for('.explore') }}">All mountains</a></p>
@@ -8,6 +8,29 @@
     <h1>{{ mountain.name }}</h1>
   </header>
   {{ facts(mountain) }}
+  {% if state %}
+  <section class="bc-card" aria-labelledby="mountain-personal-heading">
+    <h2 id="mountain-personal-heading">My activity</h2>
+    <p class="bc-peak-status bc-peak-status--{{ state.status }}">
+      {{ state.label }}{% if state.status == 'bagged' and state.wished %} · On wishlist{% endif %}
+    </p>
+    {% if state.ascents %}<p>{{ state.ascents }} {{ 'ascent' if state.ascents == 1 else 'ascents' }} in your log</p>{% endif %}
+    <div class="bc-actions">
+      <a class="bc-button" href="{{ url_for('backcountry_personal.new_ascent', slug=mountain.slug) }}">{{ 'Record another ascent' if state.ascents else 'Bag this peak' }}</a>
+      {% if state.wished %}
+      <form method="post" action="{{ url_for('backcountry_personal.remove_wish', destination_id=mountain.id) }}">
+        {{ csrf() }}<input type="hidden" name="return_to" value="mountain">
+        <button class="bc-secondary" type="submit">Remove from wishlist</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('backcountry_personal.save_wish', slug=mountain.slug) }}">
+        {{ csrf() }}
+        <button class="bc-secondary" type="submit">Add to wishlist</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
   {% if aliases %}<p>Also known as {{ aliases|join(', ') }}</p>{% endif %}
   {% if mountain.description %}<section class="bc-prose"><h2>Overview</h2><p>{{ mountain.description }}</p></section>{% endif %}
   {% if mountain.access_notes or mountain.restrictions %}

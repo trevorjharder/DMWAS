@@ -1,0 +1,73 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% macro field(key) %}{{ values.get(key, (ascent|attr(key)) or '' if ascent else '') }}{% endmacro %}
+{% block content %}
+<section class="bc-shell bc-profile">
+  <p><a href="{{ url_for('.dashboard') }}">My Backcountry</a></p>
+  <header class="bc-header">
+    <h1>{{ title }}</h1>
+    {% if mountain %}
+    <p><a href="{{ url_for('backcountry.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></p>
+    {% elif ascent %}<p>Mountain unavailable</p>{% endif %}
+  </header>
+  {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="bc-card bc-form">
+    {{ csrf() }}
+    {% if ascent %}<input type="hidden" name="version" value="{{ ascent.version }}">
+    {% else %}<input type="hidden" name="create_key" value="{{ create_key }}">{% endif %}
+    {% set precision = values.get('date_precision', ascent.date_precision if ascent else 'unknown') %}
+    <label>How precisely do you know the date?
+      <select name="date_precision">
+        {% for key, label in precisions.items() %}
+        <option value="{{ key }}" {% if key == precision %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="bc-field-grid">
+      <label>Year <input name="date_year" type="number" min="1" max="9999" value="{{ field('date_year') }}"></label>
+      <label>Month <input name="date_month" type="number" min="1" max="12" value="{{ field('date_month') }}"></label>
+      <label>Day <input name="date_day" type="number" min="1" max="31" value="{{ field('date_day') }}"></label>
+    </div>
+    <p class="bc-muted">Enter the date parts you know. Leave all three blank for an unknown date.</p>
+    <label>Private notes <textarea name="notes" rows="4" maxlength="2000">{{ field('notes') }}</textarea></label>
+    {% if options|length > 1 %}
+    {% set selected = values.get('visibility', ascent.visibility if ascent else 'private') %}
+    <label>Who can see this ascent?
+      <select name="visibility">
+        {% for key, label in options.items() %}
+        <option value="{{ key }}" {% if key == selected %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="bc-muted">Shared links require an active adult membership. Notes stay private.</p>
+    {% else %}
+    <input type="hidden" name="visibility" value="private">
+    <p class="bc-muted">Only you can view this ascent.</p>
+    {% endif %}
+    <label class="bc-check">
+      <input type="checkbox" name="report_later" value="yes" {% if values.get('report_later') == 'yes' or (not values and ascent and ascent.report_later) %}checked{% endif %}>
+      Save as a reminder for a later trip report
+    </label>
+    <button type="submit" class="bc-button">{{ 'Save changes' if ascent else 'Save ascent' }}</button>
+  </form>
+  {% if ascent %}
+    {% if ascent.share_token and 'link' in options %}
+    <section class="bc-card bc-form">
+      <h2>Individual share link</h2>
+      <label>Link for active adult members
+        <input type="url" readonly value="{{ url_for('.shared_ascent', token=ascent.share_token, _external=true) }}">
+      </label>
+      <p class="bc-muted">Choose Only me and save to revoke this link.</p>
+    </section>
+    {% endif %}
+    <details class="bc-card bc-detail">
+      <summary>Delete this ascent</summary>
+      <form method="post" action="{{ url_for('.delete_ascent', ascent_id=ascent.id) }}" class="bc-form">
+        {{ csrf() }}<input type="hidden" name="version" value="{{ ascent.version }}">
+        <label class="bc-check"><input type="checkbox" name="confirm_delete" value="yes" required>Remove this ascent from my log</label>
+        <button class="bc-secondary" type="submit">Delete ascent</button>
+      </form>
+    </details>
+  {% endif %}
+</section>
+{% endblock %}
