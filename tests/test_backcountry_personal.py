@@ -132,6 +132,39 @@ def test_edit_ascent_calendar_preserves_existing_approximate_date_and_reminder(c
     assert (ascent.date_precision, ascent.date_year, ascent.date_month, ascent.date_day) == ("unknown", None, None, None)
 
 
+def test_bag_ascent_dialog_saves_in_place_and_preserves_validation_errors(client, peaks):
+    owner, _, _, first, _, private = peaks
+    bag_url = f"{LOG}/mountains/{first.slug}/bag"
+    assert b'id="ascent-dialog"' not in client.get("/explore").data
+    assert client.get(bag_url + "?dialog=1").status_code == 302
+    login_as(client, owner.id)
+    assert b'id="ascent-dialog"' in client.get("/explore").data
+    assert client.get(f"{LOG}/mountains/{private.slug}/bag?dialog=1").status_code == 404
+
+    map_url = bag_url + "?from=map&dialog=1"
+    fragment = client.get(map_url)
+    assert fragment.status_code == 200 and b"<div data-ascent-form-content>" in fragment.data
+    assert b"<html" not in fragment.data and first.name.encode() in fragment.data
+    assert b"dialog=1&amp;from=map" in fragment.data
+    create_key = re.search(rb'name="create_key" value="([0-9a-f]+)"', fragment.data)[1].decode()
+    fields = {"csrf_token": TOKEN, "create_key": create_key, "ascent_date": "2020-02-29", "notes": "My summit"}
+    invalid = client.post(map_url, data={**fields, "ascent_date": "2020-02-30"})
+    assert invalid.status_code == 400 and b"Enter a valid ascent date." in invalid.data
+    assert b"My summit" in invalid.data and create_key.encode() in invalid.data
+    assert client.post(map_url, data={**fields, "csrf_token": ""}).status_code == 400
+    for _ in range(2):
+        saved = client.post(map_url, data=fields)
+        assert saved.status_code == 201 and saved.location is None
+    assert html_count(client.get(LOG), "total-ascents") == 1
+    state = next(row["personal"] for row in client.get(MAP).json["mountains"] if row["slug"] == first.slug)
+    assert state["status"] == "bagged" and state["ascents"] == 1
+
+    detail = client.post(bag_url + "?dialog=1", data={**fields, "create_key": new_token()})
+    assert detail.status_code == 201 and detail.location is None
+    assert b'id="mountain-activity"' in detail.data
+    assert b"2 ascents in your log" in detail.data and b"Record another ascent" in detail.data
+
+
 def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
     owner, peer, _, first, second, private = peaks
     assert client.get(MAP).status_code == 401

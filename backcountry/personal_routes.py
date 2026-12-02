@@ -125,19 +125,20 @@ def _verify_version(ascent):
         abort(409, description="This ascent changed. Reload before editing it.")
 
 
-def _edit_form(ascent=None, mountain=None, create_key=None, *, error=None):
+def _edit_form(ascent=None, mountain=None, create_key=None, *, error=None, form_action=None):
     saved_date = ""
     approximate_date = None
     if ascent and ascent.date_precision == "exact":
         saved_date = date(ascent.date_year, ascent.date_month, ascent.date_day).isoformat()
     elif ascent and ascent.date_precision in {"year", "month"}:
         approximate_date = date_label(ascent)
-    return render_template("backcountry/ascent_form.html", title="Edit ascent" if ascent else "Bag a peak",
+    template = "backcountry/_ascent_dialog_form.html" if form_action else "backcountry/ascent_form.html"
+    return render_template(template, title="Edit ascent" if ascent else "Bag a peak",
                            ascent=ascent, mountain=mountain, values=request.form or {},
                            saved_date=saved_date, approximate_date=approximate_date,
                            max_date=date.today().isoformat(), options=VISIBILITIES if _can_share() and mountain
                            else {"private": VISIBILITIES["private"]},
-                           create_key=create_key, error=error)
+                           create_key=create_key, error=error, form_action=form_action)
 
 
 @bp.get("/member/backcountry")
@@ -201,8 +202,12 @@ def remove_wish(destination_id):
 
 @bp.route("/member/backcountry/mountains/<slug>/bag", methods=["GET", "POST"])
 def new_ascent(slug):
+    from_map = request.args.get("from") == "map"
+    form_action = None
+    if request.args.get("dialog") == "1":
+        form_action = url_for(".new_ascent", slug=slug, dialog="1", **{"from": "map" if from_map else None})
     if request.method == "GET":
-        return _edit_form(mountain=_editable_mountain(slug), create_key=new_token())
+        return _edit_form(mountain=_editable_mountain(slug), create_key=new_token(), form_action=form_action)
     key = request.form.get("create_key", "")
     if not TOKEN_RE.fullmatch(key):
         abort(400, description="Reload the form before adding an ascent.")
@@ -211,7 +216,7 @@ def new_ascent(slug):
         fields = ascent_fields(request.form, can_share=_can_share())
     except ValueError as error:
         db.session.rollback()
-        return _edit_form(mountain=mountain, create_key=key, error=str(error)), 400
+        return _edit_form(mountain=mountain, create_key=key, error=str(error), form_action=form_action), 400
     insert_once(Ascent, ("user_id", "create_key"), {
         "user_id": g.current_user.id, "destination_id": mountain.id, "create_key": key, **fields,
     })
@@ -219,8 +224,13 @@ def new_ascent(slug):
     if not saved or saved.destination_id != mountain.id:
         abort(409, description="Reload the form before recording a different mountain.")
     _save()
+    if form_action:
+        if from_map:
+            return "", 201
+        state = personal_states(g.current_user.id, [mountain.id])[mountain.id]
+        return render_template("backcountry/_mountain_activity.html", mountain=mountain, state=state), 201
     flash("Ascent saved.", "success")
-    if request.args.get("from") == "map":
+    if from_map:
         return redirect(url_for("backcountry.explore", _anchor="mountain-map"), code=303)
     return redirect(url_for("backcountry.mountain", slug=slug), code=303)
 

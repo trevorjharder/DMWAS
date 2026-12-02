@@ -52,6 +52,7 @@
         <button class="bc-text-button" type="submit">Add peak to wishlist</button>
       </form>
     </template>
+    {% include "backcountry/_ascent_dialog.html" %}
     {% endif %}
     <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>
   </div>
@@ -84,4 +85,7 @@
   </section>
 </section>
 {% endblock %}
-{% block scripts %}{% if map_enabled %}{{ map_scripts(true) }}{% endif %}{% endblock %}
+{% block scripts %}{% if map_enabled %}
+{{ map_scripts(true) }}
+{% if personal %}<script defer src="{{ url_for('static', filename='backcountry_ascent.js') }}"></script>{% endif %}
+{% endif %}{% endblock %}

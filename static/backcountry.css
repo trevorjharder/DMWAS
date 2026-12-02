@@ -275,6 +275,40 @@
   justify-self: start;
 }
 
+.bc-ascent-dialog {
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  color: var(--bc-ink);
+  background: white;
+}
+
+.bc-ascent-dialog::backdrop {
+  background: rgb(23 45 39 / 60%);
+}
+
+.bc-ascent-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bc-ascent-dialog-header h2,
+.bc-ascent-dialog [data-ascent-message]:empty {
+  margin: 0;
+}
+
+.bc-ascent-feedback {
+  margin: 0.5rem;
+}
+
+.bc-ascent-feedback:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .bc-form .bc-check {
   display: flex;
   align-items: flex-start;

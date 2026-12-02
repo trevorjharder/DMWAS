@@ -1,6 +1,5 @@
 {% extends "backcountry/layout.html" %}
 {% from "backcountry/_parts.html" import csrf with context %}
-{% macro field(key) %}{{ values.get(key, (ascent|attr(key)) or '' if ascent else '') }}{% endmacro %}
 {% block content %}
 <section class="bc-shell bc-profile">
   <p><a href="{{ url_for('.dashboard') }}">My Backcountry</a></p>
@@ -10,35 +9,7 @@
     <p><a href="{{ url_for('backcountry.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></p>
     {% elif ascent %}<p>Mountain unavailable</p>{% endif %}
   </header>
-  {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
-  <form method="post" class="bc-card bc-form">
-    {{ csrf() }}
-    {% if ascent %}<input type="hidden" name="version" value="{{ ascent.version }}">
-    {% else %}<input type="hidden" name="create_key" value="{{ create_key }}">{% endif %}
-    <label>Ascent date
-      <input name="ascent_date" type="date" min="0001-01-01" max="{{ max_date }}"
-             value="{{ values.get('ascent_date', saved_date) }}"{% if approximate_date %} aria-describedby="saved-ascent-date"{% endif %}>
-    </label>
-    {% if approximate_date %}
-    <p class="bc-muted" id="saved-ascent-date">Saved date {{ approximate_date }}</p>
-    {% endif %}
-    <label>Notes <textarea name="notes" rows="4" maxlength="2000">{{ field('notes') }}</textarea></label>
-    {% if options|length > 1 %}
-    {% set selected = values.get('visibility', ascent.visibility if ascent else 'private') %}
-    <label>Who can see this ascent?
-      <select name="visibility">
-        {% for key, label in options.items() %}
-        <option value="{{ key }}" {% if key == selected %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <p class="bc-muted">Shared links require an active adult membership. Notes stay private.</p>
-    {% else %}
-    <input type="hidden" name="visibility" value="private">
-    <p class="bc-muted">Only you can view this ascent.</p>
-    {% endif %}
-    <button type="submit" class="bc-button">{{ 'Save changes' if ascent else 'Save ascent' }}</button>
-  </form>
+  {% include "backcountry/_ascent_fields.html" %}
   {% if ascent %}
     {% if ascent.share_token and 'link' in options %}
     <section class="bc-card bc-form">

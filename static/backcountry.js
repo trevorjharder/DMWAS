@@ -22,7 +22,7 @@
             <ogc:Function name="strTrim">
               <ogc:Function name="strReplace">
                 <ogc:PropertyName>ROAD_SECTION_NAME</ogc:PropertyName>
-                <ogc:Literal>(?i)\(\s*R[0-9]{5}\s*\)|\bR[0-9]{5}\b</ogc:Literal>
+                <ogc:Literal>(?i)\(\s*R[0-9]{5}\s*\)|\bR[0-9]{5}\b|\bpreviously\b\s*</ogc:Literal>
                 <ogc:Literal></ogc:Literal>
                 <ogc:Literal>true</ogc:Literal>
               </ogc:Function>
@@ -103,16 +103,18 @@
     if (mountain.bag_url) {
       const actions = document.createElement("div");
       actions.className = "bc-peak-actions";
-      const bag = document.createElement("a");
-      bag.className = "bc-button";
-      bag.href = mountain.bag_url;
-      bag.textContent = mountain.personal.ascents ? "Record another ascent" : "Bag this peak";
-      actions.append(bag);
       if (mountain.wishlist_url && wishlistTemplate) {
         const wishlist = wishlistTemplate.content.firstElementChild.cloneNode(true);
         wishlist.action = mountain.wishlist_url;
         actions.append(wishlist);
       }
+      const bag = document.createElement("a");
+      bag.className = "bc-button";
+      bag.href = mountain.bag_url;
+      bag.dataset.bagAscent = "";
+      bag.setAttribute("aria-haspopup", "dialog");
+      bag.textContent = mountain.personal.ascents ? "Record another ascent" : "Bag this peak";
+      actions.append(bag);
       popup.append(actions);
     }
     return popup;
@@ -169,7 +171,7 @@
     });
     document.addEventListener("fullscreenchange", sync);
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && panel.classList.contains(fallbackClass)) {
+      if (event.key === "Escape" && panel.classList.contains(fallbackClass) && !panel.querySelector("dialog[open]")) {
         setFallback(false);
         button.focus();
       }
@@ -280,6 +282,11 @@
     map.on("moveend", () => {
       clearTimeout(delay);
       delay = setTimeout(loadMountains, 180);
+    });
+    document.addEventListener("backcountry:ascent-saved", () => {
+      clearTimeout(delay);
+      element.focus({ preventScroll: true });
+      loadMountains();
     });
     base.once("tileerror", () => {
       issue = "Some basemap tiles are unavailable.";
