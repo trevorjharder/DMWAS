@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, url_for
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +8,7 @@ from extensions import db
 from permissions import Capability, has_capability
 from .models import Destination
 from .personal import (
-    Ascent, AscentHistoryShare, PRECISIONS, TOKEN_RE, VISIBILITIES, WishlistPeak,
+    Ascent, AscentHistoryShare, TOKEN_RE, VISIBILITIES, WishlistPeak,
     activity_filter, ascent_fields, date_label, insert_once, lock_destinations,
     new_token, personal_states,
 )
@@ -126,9 +126,16 @@ def _verify_version(ascent):
 
 
 def _edit_form(ascent=None, mountain=None, create_key=None, *, error=None):
+    saved_date = ""
+    approximate_date = None
+    if ascent and ascent.date_precision == "exact":
+        saved_date = date(ascent.date_year, ascent.date_month, ascent.date_day).isoformat()
+    elif ascent and ascent.date_precision in {"year", "month"}:
+        approximate_date = date_label(ascent)
     return render_template("backcountry/ascent_form.html", title="Edit ascent" if ascent else "Bag a peak",
                            ascent=ascent, mountain=mountain, values=request.form or {},
-                           precisions=PRECISIONS, options=VISIBILITIES if _can_share() and mountain
+                           saved_date=saved_date, approximate_date=approximate_date,
+                           max_date=date.today().isoformat(), options=VISIBILITIES if _can_share() and mountain
                            else {"private": VISIBILITIES["private"]},
                            create_key=create_key, error=error)
 
@@ -224,7 +231,7 @@ def edit_ascent(ascent_id):
         _verify_version(ascent)
         try:
             fields = ascent_fields(request.form, can_share=_can_share() and mountain is not None,
-                                   current_token=ascent.share_token)
+                                   current_ascent=ascent)
         except ValueError as error:
             return _edit_form(ascent, mountain, error=str(error)), 400
         for name, value in fields.items():

@@ -14,8 +14,6 @@ from permissions import Capability, has_capability
 from .catalogue import optional_text
 from .models import Destination, utc_now
 
-PRECISIONS = {"exact": "Exact date", "month": "Approximate month",
-              "year": "Approximate year", "unknown": "Unknown date"}
 VISIBILITIES = {"private": "Only me", "link": "Share this ascent by link",
                 "history": "Include in my shared history"}
 STATUSES = {"unbagged": "Unbagged", "wishlist": "On wishlist", "bagged": "Bagged"}
@@ -97,18 +95,30 @@ def can_log(user):
     return personal_enabled() and has_capability(user, Capability.BACKCOUNTRY_PERSONAL)
 
 
-def date_parts(form, today=None):
+def date_parts(form, today=None, *, current_ascent=None):
     today = today or date.today()
-    precision = form.get("date_precision")
-    if precision not in PRECISIONS:
-        raise ValueError("Choose how precisely you know the ascent date.")
-
-    year, month, day = None, None, None
-    if precision != "unknown":
-        fields = ["year", "month", "day"][:{"year": 1, "month": 2, "exact": 3}[precision]]
+    if "ascent_date" in form:
+        value = form["ascent_date"].strip()
+        if not value and current_ascent and current_ascent.date_precision in {"year", "month"}:
+            return {"date_precision": current_ascent.date_precision, "date_year": current_ascent.date_year,
+                    "date_month": current_ascent.date_month, "date_day": None}
+        if value and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise ValueError("Enter a valid ascent date.")
+        precision = "exact" if value else "unknown"
+        parts = value.split("-") if value else []
+    else:
+        # An already-open copy of the old form can still be submitted.
+        precision = form.get("date_precision")
+        field_counts = {"unknown": 0, "year": 1, "month": 2, "exact": 3}
+        if precision not in field_counts:
+            raise ValueError("Enter a valid ascent date.")
+        fields = ["year", "month", "day"][:field_counts[precision]]
         parts = [form.get("date_" + field, "").strip() for field in fields]
         if not all(re.fullmatch(r"[0-9]{1,4}", part) for part in parts):
             raise ValueError("Complete the date fields for the precision you selected.")
+
+    year, month, day = None, None, None
+    if parts:
         numbers = [int(value) for value in parts]
         padded = numbers + [1] * (3 - len(numbers))
         try:
@@ -122,17 +132,20 @@ def date_parts(form, today=None):
     return {"date_precision": precision, "date_year": year, "date_month": month, "date_day": day}
 
 
-def ascent_fields(form, *, can_share, current_token=None):
+def ascent_fields(form, *, can_share, current_ascent=None):
     visibility = form.get("visibility", "private")
     if visibility not in VISIBILITIES:
         raise ValueError("Choose a valid sharing option.")
     if visibility != "private" and not can_share:
         raise ValueError("Sharing requires an eligible adult member and a published mountain.")
-    return {
-        **date_parts(form), "notes": optional_text(form, "notes", 2000),
+    current_token = current_ascent.share_token if current_ascent else None
+    fields = {
+        **date_parts(form, current_ascent=current_ascent), "notes": optional_text(form, "notes", 2000),
         "visibility": visibility, "share_token": (current_token or new_token()) if visibility == "link" else None,
-        "report_later": form.get("report_later") == "yes",
     }
+    if "ascent_date" not in form:
+        fields["report_later"] = form.get("report_later") == "yes"
+    return fields
 
 
 def date_label(ascent):

@@ -52,11 +52,12 @@
     {% if mountains %}
     <ul class="bc-result-list">
       {% for mountain in mountains %}
+      {% set state = states[mountain.id] if personal else none %}
       <li>
-        <h3><a href="{{ url_for('.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></h3>
-        {% if personal %}
-        {% set state = states[mountain.id] %}
-        <p class="bc-peak-status bc-peak-status--{{ state.status }}">{{ state.label }}{% if state.status == 'bagged' and state.wished %} · On wishlist{% endif %}</p>
+        <h3><a href="{{ url_for('.mountain', slug=mountain.slug) }}"{% if state and state.status == 'bagged' %}
+               class="bc-bagged-name" aria-label="{{ mountain.name }}, {{ state.label }}"{% endif %}>{{ mountain.name }}</a></h3>
+        {% if state and state.wished %}
+        <p class="bc-peak-status bc-peak-status--wishlist">On wishlist</p>
         {% endif %}
         {{ facts(mountain) }}
       </li>

@@ -15,12 +15,9 @@
     return response.json();
   }
 
-  function personalLabel(mountain) {
-    if (!mountain.personal) {
-      return "";
-    }
-    const { label, status, wished } = mountain.personal;
-    return status === "bagged" && wished ? label + " · On wishlist" : label;
+  function decoratePeakName(element, mountain) {
+    element.textContent = mountain.name;
+    element.classList.toggle("bc-bagged-name", mountain.personal?.status === "bagged");
   }
 
   function markerIcon(mountain) {
@@ -41,12 +38,11 @@
   function popupFor(mountain) {
     const popup = document.createElement("div");
     const heading = document.createElement("strong");
-    heading.textContent = mountain.name;
+    decoratePeakName(heading, mountain);
     popup.append(heading);
-    const label = personalLabel(mountain);
-    if (label) {
+    if (mountain.personal?.wished) {
       const state = document.createElement("p");
-      state.textContent = label;
+      state.textContent = "On wishlist";
       popup.append(state);
     }
     const details = [
@@ -187,13 +183,13 @@
         const occupied = [];
         const points = data.mountains.map((mountain) => {
           const point = [mountain.latitude, mountain.longitude];
-          const title = [mountain.name, personalLabel(mountain)].filter(Boolean).join(" · ");
+          const accessibleName = [mountain.name, mountain.personal?.label].filter(Boolean).join(", ");
           const icon = markerIcon(mountain);
-          const marker = L.marker(point, { alt: title, title, ...(icon ? { icon } : {}) });
-          marker.on("add", () => marker.getElement()?.setAttribute("aria-label", title));
+          const marker = L.marker(point, { alt: mountain.name, title: mountain.name, ...(icon ? { icon } : {}) });
+          marker.on("add", () => marker.getElement()?.setAttribute("aria-label", accessibleName));
           const label = document.createElement("span");
-          label.textContent = title;
-          marker.bindTooltip(label, labelOptions(map, point, title, occupied));
+          decoratePeakName(label, mountain);
+          marker.bindTooltip(label, labelOptions(map, point, mountain.name, occupied));
           marker.bindPopup(popupFor(mountain));
           return marker;
         });

@@ -352,6 +352,8 @@
 .bc-peak-marker--wishlist { background: #9a5a08; }
 .bc-peak-marker--bagged { background: #226247; }
 
+.bc-explore .bc-bagged-name { color: #226247; }
+
 .bc-map .bc-map-bag {
   display: block;
 }

@@ -15,21 +15,14 @@
     {{ csrf() }}
     {% if ascent %}<input type="hidden" name="version" value="{{ ascent.version }}">
     {% else %}<input type="hidden" name="create_key" value="{{ create_key }}">{% endif %}
-    {% set precision = values.get('date_precision', ascent.date_precision if ascent else 'unknown') %}
-    <label>How precisely do you know the date?
-      <select name="date_precision">
-        {% for key, label in precisions.items() %}
-        <option value="{{ key }}" {% if key == precision %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
+    <label>Ascent date
+      <input name="ascent_date" type="date" min="0001-01-01" max="{{ max_date }}"
+             value="{{ values.get('ascent_date', saved_date) }}"{% if approximate_date %} aria-describedby="saved-ascent-date"{% endif %}>
     </label>
-    <div class="bc-field-grid">
-      <label>Year <input name="date_year" type="number" min="1" max="9999" value="{{ field('date_year') }}"></label>
-      <label>Month <input name="date_month" type="number" min="1" max="12" value="{{ field('date_month') }}"></label>
-      <label>Day <input name="date_day" type="number" min="1" max="31" value="{{ field('date_day') }}"></label>
-    </div>
-    <p class="bc-muted">Enter the date parts you know. Leave all three blank for an unknown date.</p>
-    <label>Private notes <textarea name="notes" rows="4" maxlength="2000">{{ field('notes') }}</textarea></label>
+    {% if approximate_date %}
+    <p class="bc-muted" id="saved-ascent-date">Saved date {{ approximate_date }}</p>
+    {% endif %}
+    <label>Notes <textarea name="notes" rows="4" maxlength="2000">{{ field('notes') }}</textarea></label>
     {% if options|length > 1 %}
     {% set selected = values.get('visibility', ascent.visibility if ascent else 'private') %}
     <label>Who can see this ascent?
@@ -44,10 +37,6 @@
     <input type="hidden" name="visibility" value="private">
     <p class="bc-muted">Only you can view this ascent.</p>
     {% endif %}
-    <label class="bc-check">
-      <input type="checkbox" name="report_later" value="yes" {% if values.get('report_later') == 'yes' or (not values and ascent and ascent.report_later) %}checked{% endif %}>
-      Save as a reminder for a later trip report
-    </label>
     <button type="submit" class="bc-button">{{ 'Save changes' if ascent else 'Save ascent' }}</button>
   </form>
   {% if ascent %}

@@ -42,7 +42,9 @@ def peaks(app, make_user):
 
 
 def bag(client, slug, **options):
-    fields = {"csrf_token": TOKEN, "create_key": new_token(), "date_precision": "unknown", **options}
+    fields = {"csrf_token": TOKEN, "create_key": new_token(), **options}
+    if "date_precision" not in fields:
+        fields.setdefault("ascent_date", "")
     return client.post(f"{LOG}/mountains/{slug}/bag", data=fields)
 
 
@@ -80,17 +82,20 @@ def test_ascent_dates_multiple_ascents_and_idempotent_retry(client, peaks):
     login_as(client, owner.id)
     form = client.get(f"{LOG}/mountains/{first.slug}/bag")
     assert form.status_code == 200 and b'name="create_key"' in form.data
+    assert b'name="ascent_date" type="date"' in form.data
+    assert b'<label>Notes <textarea' in form.data
+    assert all(text not in form.data for text in (b'How precisely', b'Enter the date parts', b'Private notes',
+                                                  b'name="report_later"', b'name="date_precision"'))
     key = new_token()
-    date_fields = {"date_precision": "exact", "date_year": "2020", "date_month": "2", "date_day": "29"}
-    for repetition in range(2):
-        result = bag(client, first.slug, create_key=key, notes="My first summit", **date_fields)
+    for _ in range(2):
+        result = bag(client, first.slug, create_key=key, notes="My first summit", ascent_date="2020-02-29")
         assert result.status_code == 303
     assert bag(client, first.slug, date_precision="month", date_year="2021", date_month="7",
                date_day="22", report_later="yes").status_code == 303
     assert bag(client, first.slug, date_precision="year", date_year="2019").status_code == 303
     assert bag(client, first.slug, date_year="1999", date_month="3").status_code == 303
-    assert bag(client, first.slug, **{**date_fields, "date_day": "30"}).status_code == 400
-    assert bag(client, first.slug, date_precision="year", date_year="9999").status_code == 400
+    assert bag(client, first.slug, ascent_date="2020-02-30").status_code == 400
+    assert bag(client, first.slug, ascent_date="9999-01-01").status_code == 400
     rows = db.session.scalars(db.select(Ascent).where(Ascent.user_id == owner.id).order_by(Ascent.id)).all()
     assert [(r.date_precision, r.date_year, r.date_month, r.date_day) for r in rows] == [
         ("exact", 2020, 2, 29), ("month", 2021, 7, None),
@@ -101,6 +106,30 @@ def test_ascent_dates_multiple_ascents_and_idempotent_retry(client, peaks):
     assert html_count(dashboard, "total-ascents") == 4
     assert all(text in dashboard.data for text in (b"Annual activity", b"Date unknown", b"July 2021",
                                                   b"First summit", b"Trip report reminder"))
+
+
+def test_edit_ascent_calendar_preserves_existing_approximate_date_and_reminder(client, peaks):
+    owner, _, _, first, _, _ = peaks
+    login_as(client, owner.id)
+    assert bag(client, first.slug, date_precision="month", date_year="2021", date_month="7",
+               report_later="yes").status_code == 303
+    ascent = db.session.scalar(db.select(Ascent).where(Ascent.user_id == owner.id))
+    url = f"{LOG}/ascents/{ascent.id}"
+    assert b"Saved date July 2021 (approximate)" in client.get(url).data
+    form = {"csrf_token": TOKEN, "notes": "Updated notes"}
+    assert client.post(url, data={**form, "version": ascent.version, "ascent_date": ""}).status_code == 303
+    db.session.refresh(ascent)
+    assert (ascent.date_precision, ascent.date_year, ascent.date_month, ascent.date_day) == ("month", 2021, 7, None)
+    assert ascent.notes == "Updated notes" and ascent.report_later
+
+    assert client.post(url, data={**form, "version": ascent.version, "ascent_date": "2021-07-15"}).status_code == 303
+    db.session.refresh(ascent)
+    assert (ascent.date_precision, ascent.date_year, ascent.date_month, ascent.date_day) == ("exact", 2021, 7, 15)
+    assert b'value="2021-07-15"' in client.get(url).data
+
+    assert client.post(url, data={**form, "version": ascent.version, "ascent_date": ""}).status_code == 303
+    db.session.refresh(ascent)
+    assert (ascent.date_precision, ascent.date_year, ascent.date_month, ascent.date_day) == ("unknown", None, None, None)
 
 
 def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
