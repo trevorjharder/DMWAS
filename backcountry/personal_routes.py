@@ -179,6 +179,8 @@ def save_wish(slug):
                 {"user_id": g.current_user.id, "destination_id": destination.id})
     _save()
     flash("Added to your wishlist.", "success")
+    if request.args.get("from") == "map":
+        return redirect(url_for("backcountry.explore", _anchor="mountain-map"), code=303)
     return redirect(url_for("backcountry.mountain", slug=slug), code=303)
 
 
@@ -343,7 +345,11 @@ def map_markers():
     visible = rows[:MAP_LIMIT]
     states = personal_states(g.current_user.id, [entry.id for entry in visible])
     return jsonify(mountains=[
-        {**public_fields(entry), "personal": states[entry.id],
-         "bag_url": url_for(".new_ascent", slug=entry.slug, **{"from": "map"})}
+        {
+            **public_fields(entry), "personal": states[entry.id],
+            "bag_url": url_for(".new_ascent", slug=entry.slug, **{"from": "map"}),
+            "wishlist_url": None if states[entry.id]["wished"] else
+            url_for(".save_wish", slug=entry.slug, **{"from": "map"}),
+        }
         for entry in visible
     ], truncated=len(rows) > MAP_LIMIT)

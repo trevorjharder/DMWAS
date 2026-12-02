@@ -135,11 +135,22 @@ def test_edit_ascent_calendar_preserves_existing_approximate_date_and_reminder(c
 def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
     owner, peer, _, first, second, private = peaks
     assert client.get(MAP).status_code == 401
-    assert b"My peak status" not in client.get("/explore").data
+    public_explore = client.get("/explore")
+    assert b"My peak status" not in public_explore.data
+    assert b'id="mountain-map-wishlist"' not in public_explore.data
     login_as(client, owner.id)
     assert bag(client, private.slug).status_code == 404
     assert save_wish(client, private.slug).status_code == 404
-    for peak in (first, first, second):
+    member_explore = client.get("/explore")
+    wishlist_template = member_explore.data.split(b'<template id="mountain-map-wishlist">')[1].split(b"</template>")[0]
+    assert b'name="csrf_token" value="test-csrf-token"' in wishlist_template
+    assert b"Add peak to wishlist" in wishlist_template
+    unbagged = next(row for row in client.get(MAP).json["mountains"] if row["slug"] == first.slug)
+    assert unbagged["url"] == f"/explore/mountains/{first.slug}"
+    assert client.post(unbagged["wishlist_url"]).status_code == 400
+    added = client.post(unbagged["wishlist_url"], data={"csrf_token": TOKEN})
+    assert added.status_code == 303 and added.location == "/explore#mountain-map"
+    for peak in (first, second):
         assert save_wish(client, peak.slug).status_code == 303
     assert db.session.query(WishlistPeak).count() == 2
     assert bag(client, first.slug).status_code == 303
@@ -149,6 +160,7 @@ def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
     assert states[first.slug]["personal"] == {"status": "bagged", "label": "Bagged", "wished": True, "ascents": 1}
     assert states[second.slug]["personal"]["status"] == "wishlist"
     assert states[first.slug]["bag_url"].endswith("?from=map")
+    assert states[first.slug]["wishlist_url"] is None
     assert private.slug not in states
     assert client.get(MAP, query_string={"status": "unbagged"}).json["mountains"] == []
     assert client.get(MAP, query_string={"status": "others"}).status_code == 400
@@ -156,6 +168,7 @@ def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
     assert b"My peak status" in client.get("/explore?status=bagged").data
     assert b"personal" not in client.get(PUBLIC_MAP + "?status=bagged").data
     assert b"bag_url" not in client.get(PUBLIC_MAP + "/" + first.slug).data
+    assert b"wishlist_url" not in client.get(PUBLIC_MAP).data
 
     login_as(client, peer.id)
     assert client.get(MAP, query_string={"status": "bagged"}).json["mountains"] == []

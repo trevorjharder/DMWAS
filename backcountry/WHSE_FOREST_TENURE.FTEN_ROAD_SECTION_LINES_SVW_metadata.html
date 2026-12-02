@@ -1,0 +1,267 @@
+﻿<!DOCTYPE html>
+<html>
+   <head>
+      <title>Metadata</title>
+      <meta charset="UTF-8">
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" rel="stylesheet">
+   </head>
+   <body>
+      <div class="container">
+         <div class="row">
+            <div class="col-md-12" style="padding:10px;border: 1px solid black" >
+                     <img class="img-fluid d-block mx-auto" src="https://catalogue.data.gov.bc.ca/img/bc_mark.699f8f93.png" alt="B.C. Government Logo" style="height:65px;background-color:#003366">
+                     <H2 style="color:rgb(2,47,248)" class="text-center">Forest Tenure Road Section Lines</H2>
+                     <table class="table table-condensed">
+                        <thead>
+                           <tr>
+                              <th>Title</th>
+                              <th>Purpose</th>
+                              <th>Description</th>
+                              <th>Last Modified Date</th>
+                              <th>BCDC URL</th>
+                              <th>BCDC Type</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td>Forest Tenure Road Section Lines</td>
+                              <td>To support harvesting approval process, monitor forest tenures and support Integrated Land and Resource Registry application</td>
+                              <td>This is a spatial layer that reflects operational activities for road sections contained within a road permit.  The Forest Tenures Section (FTS) is responsible for the creation and maintenance of digital Forest Atlas files for the province of British Columbia encompassing Forest and Range Act Tenures.  It also supports the forest resources programs delivered by MoFR</td>
+                              <td>2026-12-01T09:56:13</td>
+                              <td><a href="https://catalogue.data.gov.bc.ca/dataset/243c94a1-f275-41dc-bc37-91d8a2b26e10">https://catalogue.data.gov.bc.ca/dataset/243c94a1-f275-41dc-bc37-91d8a2b26e10</a></td>
+                              <td>Geographic</td>
+                           </tr>
+                        </tbody>
+                     </table>
+                     <table class="table table-condensed">
+                        <thead>
+                           <tr>
+                              <th>Resource Location</th>
+                              <th>Object Name</th>
+                              <th>Short Name</th>
+                              <th>Object Comments</th>
+                              <th>Projection</th>
+                              <th>License Title</th>
+                              <th>License URL</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td>Bc Geographic Warehouse</td>
+                              <td>WHSE_FOREST_TENURE. FTEN_ROAD_SECTION_LINES_SVW</td>
+                              <td>FTEN_RS_LN</td>
+                              <td>The spatial representation of the road sections within an RP - Road Permit, FSR - Forest Service Road, or SUP - Special Use Permit road.  The geometry is the centre line of the road section.</td>
+                              <td>epsg3005</td>
+                              <td>Access Only</td>
+                              <td><a href="https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA">License Url</a></td>
+                           </tr>
+                        </tbody>
+                     </table>
+               <hr style="border-width:4px ">
+            </div>
+         </div>
+         <div class="row">
+            <div class="col-md-12" style="padding:10px;border: 1px solid black" >
+                     <H5 style="color:rgb(2,47,248)" class="text-left">Column Details</H5>
+                     <table class="table table-striped">
+                        <thead>
+                           <tr>
+                              <th>Column Name</th>
+                              <th>Short Name</th>
+                              <th>Data Type</th>
+                              <th>Data Precision</th>
+                              <th>Column Comments</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td>FOREST_FILE_ID</td>
+                              <td>FFID</td>
+                              <td>VARCHAR2</td>
+                              <td>10</td>
+                              <td>File identification assigned to Provincial Forest Use files. Assigned file number. Usually the Licence, Tenure or Private Mark number.</td>
+                           </tr>
+                           <tr>
+                              <td>ROAD_SECTION_ID</td>
+                              <td>RD_SECT_ID</td>
+                              <td>VARCHAR2</td>
+                              <td>30</td>
+                              <td>Identifies one section of a road within a road permit.</td>
+                           </tr>
+                           <tr>
+                              <td>FEATURE_CLASS_SKEY</td>
+                              <td>FEAT_CLASS</td>
+                              <td>NUMBER</td>
+                              <td>10</td>
+                              <td>Unique identifier for a spatial feature class.</td>
+                           </tr>
+                           <tr>
+                              <td>ROAD_SECTION_NAME</td>
+                              <td>RD_SECT_NM</td>
+                              <td>VARCHAR2</td>
+                              <td>100</td>
+                              <td>The name assigned to one section of road within a road permit.</td>
+                           </tr>
+                           <tr>
+                              <td>ROAD_SECTION_LENGTH</td>
+                              <td>RD_SCT_LEN</td>
+                              <td>NUMBER</td>
+                              <td>38</td>
+                              <td>The length of the road section in km.</td>
+                           </tr>
+                           <tr>
+                              <td>RETIREMENT_DATE</td>
+                              <td>RETIRE_DT</td>
+                              <td>DATE</td>
+                              <td>7</td>
+                              <td>The date the road section was retired from the spatial conflict layer.</td>
+                           </tr>
+                           <tr>
+                              <td>SECTION_WIDTH</td>
+                              <td>SECT_WIDTH</td>
+                              <td>NUMBER</td>
+                              <td>38</td>
+                              <td>Identifies the width of the road section in metres.</td>
+                           </tr>
+                           <tr>
+                              <td>FEATURE_LENGTH</td>
+                              <td>FTRLNGTH</td>
+                              <td>NUMBER</td>
+                              <td>12</td>
+                              <td>Spatial feature length in metres. This value is calculated.</td>
+                           </tr>
+                           <tr>
+                              <td>AMENDMENT_ID</td>
+                              <td>MNDMNTD</td>
+                              <td>NUMBER</td>
+                              <td>5</td>
+                              <td>The amendment id for the road section.</td>
+                           </tr>
+                           <tr>
+                              <td>FILE_STATUS_CODE</td>
+                              <td>FILE_ST_CD</td>
+                              <td>VARCHAR2</td>
+                              <td>3</td>
+                              <td>The current status of the forest land use.</td>
+                           </tr>
+                           <tr>
+                              <td>FILE_TYPE_CODE</td>
+                              <td>FILE_TP_CD</td>
+                              <td>VARCHAR2</td>
+                              <td>3</td>
+                              <td>The code to indicate the type of file, and often synonymous with a tenure or a project.</td>
+                           </tr>
+                           <tr>
+                              <td>FILE_TYPE_DESCRIPTION</td>
+                              <td>FIL_TP_DSC</td>
+                              <td>VARCHAR2</td>
+                              <td>120</td>
+                              <td>Description of the file type.</td>
+                           </tr>
+                           <tr>
+                              <td>GEOGRAPHIC_DISTRICT_CODE</td>
+                              <td>GEO_DST_CD</td>
+                              <td>VARCHAR2</td>
+                              <td>6</td>
+                              <td>The code of the district in which the road section is located.</td>
+                           </tr>
+                           <tr>
+                              <td>GEOGRAPHIC_DISTRICT_NAME</td>
+                              <td>GEO_DST_NM</td>
+                              <td>VARCHAR2</td>
+                              <td>100</td>
+                              <td>The name of the district in which the road section is located.</td>
+                           </tr>
+                           <tr>
+                              <td>AWARD_DATE</td>
+                              <td>AWARD_DATE</td>
+                              <td>DATE</td>
+                              <td>7</td>
+                              <td>The first day of the tenure. The day the tenure legally starts.</td>
+                           </tr>
+                           <tr>
+                              <td>EXPIRY_DATE</td>
+                              <td>EXPIRY_DT</td>
+                              <td>DATE</td>
+                              <td>7</td>
+                              <td>Latest expiry date due to extensions.</td>
+                           </tr>
+                           <tr>
+                              <td>CLIENT_NUMBER</td>
+                              <td>CLIENT_NUM</td>
+                              <td>VARCHAR2</td>
+                              <td>8</td>
+                              <td>Sequentially assigned number to identify a ministry client.</td>
+                           </tr>
+                           <tr>
+                              <td>CLIENT_LOCATION_CODE</td>
+                              <td>CL_LOC_CD</td>
+                              <td>VARCHAR2</td>
+                              <td>2</td>
+                              <td>A code to uniquely identify, within each client, the addresses of different divisions or locations at which the client operates.</td>
+                           </tr>
+                           <tr>
+                              <td>CLIENT_NAME</td>
+                              <td>CLIENT_NM</td>
+                              <td>VARCHAR2</td>
+                              <td>91</td>
+                              <td>The name of the Ministry Client - Company or Individual. Entered as: the full corporate name if a Corporation; the full registered name if a Partnership; the legal name if an Individual.</td>
+                           </tr>
+                           <tr>
+                              <td>LOCATION</td>
+                              <td>LOCATION</td>
+                              <td>VARCHAR2</td>
+                              <td>120</td>
+                              <td>Identifies the location of the road tenure.</td>
+                           </tr>
+                           <tr>
+                              <td>LIFE_CYCLE_STATUS_CODE</td>
+                              <td>LIFE_ST_CD</td>
+                              <td>VARCHAR2</td>
+                              <td>10</td>
+                              <td>The life cycle state of the item.  One of Pending, Active or Retired.</td>
+                           </tr>
+                           <tr>
+                              <td>MAP_LABEL</td>
+                              <td>MAP_LABEL</td>
+                              <td>VARCHAR2</td>
+                              <td>41</td>
+                              <td>The default label to be used when displaying the feature on a map.  Consists of the FOREST_FILE_ID and the ROAD_SECTION_ID.</td>
+                           </tr>
+                           <tr>
+                              <td>FEATURE_LENGTH_M</td>
+                              <td>FEAT_LEN</td>
+                              <td>NUMBER</td>
+                              <td>19</td>
+                              <td>None</td>
+                           </tr>
+                           <tr>
+                              <td>GEOMETRY</td>
+                              <td>GEOMETRY</td>
+                              <td>SDO_GEOMETRY</td>
+                              <td>64</td>
+                              <td>GEOMETRY is the column used to reference the spatial coordinates defining the feature. </td>
+                           </tr>
+                           <tr>
+                              <td>OBJECTID</td>
+                              <td>OBJECTID</td>
+                              <td>NUMBER</td>
+                              <td>38</td>
+                              <td>OBJECTID is a required attribute of feature classes and object classes in a geodatabase. </td>
+                           </tr>
+                           <tr>
+                              <td>SE_ANNO_CAD_DATA</td>
+                              <td>None</td>
+                              <td>BLOB</td>
+                              <td>4000</td>
+                              <td>None</td>
+                           </tr>
+                        </tbody>
+                     </table>
+               <hr style="border-width:5px ">
+            </div>
+         </div>
+      </div>
+   </body>
+</html>
+

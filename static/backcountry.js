@@ -4,8 +4,12 @@
   const districtStyle = { color: "#1b5852", weight: 2, fill: false, interactive: false };
   const districtCentre = [50.8, -126.95];
   const terrainService = "https://datacube.services.geo.ca/ows/mrdem";
+  const roadLayer = "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW";
+  const roadService = `https://openmaps.gov.bc.ca/geo/pub/${roadLayer}/ows`;
+  const roadMinZoom = 13; // The provincial layer renders at 1:125,000 or closer.
   const copyright = '<a href="https://open.canada.ca/en/open-government-licence-canada/">Natural Resources Canada</a>';
   const districtCredit = '<a href="https://open.canada.ca/data/en/dataset/d1aff64e-dbfe-45a6-af97-582b7f6418b9">Province of British Columbia</a>';
+  const roadCredit = '<a href="https://catalogue.data.gov.bc.ca/dataset/243c94a1-f275-41dc-bc37-91d8a2b26e10">B.C. forest tenure roads</a>';
 
   async function get(origin, signal) {
     const response = await fetch(origin, { signal, credentials: "same-origin" });
@@ -35,10 +39,13 @@
     return L.divIcon({ className: "bc-marker-shell", html: mark, iconSize: [28, 28], iconAnchor: [14, 14] });
   }
 
-  function popupFor(mountain) {
+  function popupFor(mountain, wishlistTemplate) {
     const popup = document.createElement("div");
     const heading = document.createElement("strong");
-    decoratePeakName(heading, mountain);
+    const link = document.createElement("a");
+    link.href = mountain.url;
+    decoratePeakName(link, mountain);
+    heading.append(link);
     popup.append(heading);
     if (mountain.personal?.wished) {
       const state = document.createElement("p");
@@ -57,16 +64,19 @@
         popup.append(fact);
       }
     }
-    const link = document.createElement("a");
-    link.href = mountain.url;
-    link.textContent = "View mountain";
-    popup.append(link);
     if (mountain.bag_url) {
+      const actions = document.createElement("div");
+      actions.className = "bc-peak-actions";
       const bag = document.createElement("a");
-      bag.className = "bc-map-bag";
       bag.href = mountain.bag_url;
       bag.textContent = mountain.personal.ascents ? "Record another ascent" : "Bag this peak";
-      popup.append(bag);
+      actions.append(bag);
+      if (mountain.wishlist_url && wishlistTemplate) {
+        const wishlist = wishlistTemplate.content.firstElementChild.cloneNode(true);
+        wishlist.action = mountain.wishlist_url;
+        actions.append(wishlist);
+      }
+      popup.append(actions);
     }
     return popup;
   }
@@ -133,6 +143,7 @@
   function startPublicMap(element) {
     const status = document.querySelector("#mountain-map-status");
     const form = document.querySelector("#mountain-filters");
+    const wishlistTemplate = document.querySelector("#mountain-map-wishlist");
     const locate = document.querySelector("#mountain-map-location");
     const map = L.map(element, { minZoom: 6, maxZoom: 16, scrollWheelZoom: true })
       .setView(districtCentre, 8);
@@ -145,15 +156,22 @@
       attribution: copyright, opacity: 0.32, maxNativeZoom: 13, pane: "terrain",
       referrerPolicy: "no-referrer",
     });
+    const roads = L.tileLayer.wms(roadService, {
+      layers: "pub:" + roadLayer, format: "image/png", transparent: true, version: "1.3.0",
+      attribution: roadCredit, minZoom: roadMinZoom, pane: "road-lines", referrerPolicy: "no-referrer",
+    });
+    const roadOverlay = L.layerGroup([roads]);
     map.createPane("terrain").style.zIndex = 220;
+    map.createPane("road-lines").style.zIndex = 225;
     map.createPane("map-labels").style.zIndex = 230;
     const names = L.tileLayer(mapPath + "CBCT_TXT_3857/MapServer/tile/{z}/{y}/{x}", {
       ...tileOptions, pane: "map-labels",
     });
     base.addTo(map);
     terrain.addTo(map);
+    roadOverlay.addTo(map);
     names.addTo(map);
-    L.control.layers(null, { "Shaded relief": terrain }, { collapsed: true }).addTo(map);
+    L.control.layers(null, { "Shaded relief": terrain, "Forest tenure roads": roadOverlay }, { collapsed: true }).addTo(map);
     const markers = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 45 }).addTo(map);
     map.attributionControl.addAttribution(districtCredit);
 
@@ -162,10 +180,24 @@
     let districtBounds;
     const peakBounds = element.dataset.peakBounds ? L.latLngBounds(JSON.parse(element.dataset.peakBounds)) : null;
     let issue = "";
+    let roadTilesFailed = false;
     let resultMessage = "Loading published mountains…";
     const showStatus = () => {
-      status.textContent = [resultMessage, issue].filter(Boolean).join(" ");
+      let roadMessage = "";
+      if (map.hasLayer(roadOverlay)) {
+        if (map.getZoom() < roadMinZoom) {
+          roadMessage = "Zoom in to see forest tenure roads.";
+        } else if (roadTilesFailed) {
+          roadMessage = "Some forest tenure road tiles are unavailable.";
+        }
+      }
+      status.textContent = [resultMessage, issue, roadMessage].filter(Boolean).join(" ");
     };
+    roads.on("loading", () => { roadTilesFailed = false; });
+    roads.on("tileerror", () => { roadTilesFailed = true; });
+    roads.on("load", showStatus);
+    map.on("zoomend overlayadd overlayremove", showStatus);
+    showStatus();
 
     async function loadMountains() {
       request?.abort();
@@ -190,7 +222,7 @@
           const label = document.createElement("span");
           decoratePeakName(label, mountain);
           marker.bindTooltip(label, labelOptions(map, point, mountain.name, occupied));
-          marker.bindPopup(popupFor(mountain));
+          marker.bindPopup(popupFor(mountain, wishlistTemplate));
           return marker;
         });
         markers.clearLayers().addLayers(points);

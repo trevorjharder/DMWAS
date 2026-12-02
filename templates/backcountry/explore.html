@@ -1,5 +1,6 @@
 {% extends "backcountry/layout.html" %}
 {% from "backcountry/_parts.html" import facts, map_styles as map_css, map_scripts %}
+{% from "backcountry/_parts.html" import csrf with context %}
 {% block map_styles %}{% if map_enabled %}{{ map_css(true) }}{% endif %}{% endblock %}
 {% block content %}
 <section class="bc-shell bc-explore">
@@ -44,6 +45,14 @@
          {% if map_bounds %}data-peak-bounds="{{ map_bounds|tojson }}"{% endif %}
          data-mountains="{{ url_for('backcountry_personal.map_markers') if personal else url_for('.mountain_api') }}"
          data-basemap="{{ basemap }}"></div>
+    {% if personal %}
+    <template id="mountain-map-wishlist">
+      <form method="post">
+        {{ csrf() }}
+        <button class="bc-secondary" type="submit">Add peak to wishlist</button>
+      </form>
+    </template>
+    {% endif %}
     <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>
   </div>
   {% endif %}

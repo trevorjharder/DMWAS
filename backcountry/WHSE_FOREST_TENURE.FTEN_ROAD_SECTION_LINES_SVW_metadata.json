@@ -1,0 +1,199 @@
+[
+	{
+		"title" : "Forest Tenure Road Section Lines",
+		"name" : "forest-tenure-road-section-lines",
+		"bcdc_data_resource_url" : "https://catalogue.data.gov.bc.ca/dataset/243c94a1-f275-41dc-bc37-91d8a2b26e10",
+		"description" : "This is a spatial layer that reflects operational activities for road sections contained within a road permit.  The Forest Tenures Section (FTS) is responsible for the creation and maintenance of digital Forest Atlas files for the province of British Columbia encompassing Forest and Range Act Tenures.  It also supports the forest resources programs delivered by MoFR",
+		"purpose" : "To support harvesting approval process, monitor forest tenures and support Integrated Land and Resource Registry application",
+		"bcdc_type" : "Geographic",
+		"last_modified" : "2026-12-01T09:56:13",
+		"resource_storage_location" : "Bc Geographic Warehouse",
+		"object_name" : "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW",
+		"object_short_name" : "FTEN_RS_LN",
+		"object_table_comments" : "The spatial representation of the road sections within an RP - Road Permit, FSR - Forest Service Road, or SUP - Special Use Permit road.  The geometry is the centre line of the road section.",
+		"projection_name" : "epsg3005",
+		"license_title" : "Access Only",
+		"license_url" : "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+		"details" : [
+			{
+				"column_comments" : "File identification assigned to Provincial Forest Use files. Assigned file number. Usually the Licence, Tenure or Private Mark number.",
+				"column_name" : "FOREST_FILE_ID",
+				"data_precision" : "10",
+				"data_type" : "VARCHAR2",
+				"short_name" : "FFID"
+			},
+			{
+				"column_comments" : "Identifies one section of a road within a road permit.",
+				"column_name" : "ROAD_SECTION_ID",
+				"data_precision" : "30",
+				"data_type" : "VARCHAR2",
+				"short_name" : "RD_SECT_ID"
+			},
+			{
+				"column_comments" : "Unique identifier for a spatial feature class.",
+				"column_name" : "FEATURE_CLASS_SKEY",
+				"data_precision" : "10",
+				"data_type" : "NUMBER",
+				"short_name" : "FEAT_CLASS"
+			},
+			{
+				"column_comments" : "The name assigned to one section of road within a road permit.",
+				"column_name" : "ROAD_SECTION_NAME",
+				"data_precision" : "100",
+				"data_type" : "VARCHAR2",
+				"short_name" : "RD_SECT_NM"
+			},
+			{
+				"column_comments" : "The length of the road section in km.",
+				"column_name" : "ROAD_SECTION_LENGTH",
+				"data_precision" : "38",
+				"data_type" : "NUMBER",
+				"short_name" : "RD_SCT_LEN"
+			},
+			{
+				"column_comments" : "The date the road section was retired from the spatial conflict layer.",
+				"column_name" : "RETIREMENT_DATE",
+				"data_precision" : "7",
+				"data_type" : "DATE",
+				"short_name" : "RETIRE_DT"
+			},
+			{
+				"column_comments" : "Identifies the width of the road section in metres.",
+				"column_name" : "SECTION_WIDTH",
+				"data_precision" : "38",
+				"data_type" : "NUMBER",
+				"short_name" : "SECT_WIDTH"
+			},
+			{
+				"column_comments" : "Spatial feature length in metres. This value is calculated.",
+				"column_name" : "FEATURE_LENGTH",
+				"data_precision" : "12",
+				"data_type" : "NUMBER",
+				"short_name" : "FTRLNGTH"
+			},
+			{
+				"column_comments" : "The amendment id for the road section.",
+				"column_name" : "AMENDMENT_ID",
+				"data_precision" : "5",
+				"data_type" : "NUMBER",
+				"short_name" : "MNDMNTD"
+			},
+			{
+				"column_comments" : "The current status of the forest land use.",
+				"column_name" : "FILE_STATUS_CODE",
+				"data_precision" : "3",
+				"data_type" : "VARCHAR2",
+				"short_name" : "FILE_ST_CD"
+			},
+			{
+				"column_comments" : "The code to indicate the type of file, and often synonymous with a tenure or a project.",
+				"column_name" : "FILE_TYPE_CODE",
+				"data_precision" : "3",
+				"data_type" : "VARCHAR2",
+				"short_name" : "FILE_TP_CD"
+			},
+			{
+				"column_comments" : "Description of the file type.",
+				"column_name" : "FILE_TYPE_DESCRIPTION",
+				"data_precision" : "120",
+				"data_type" : "VARCHAR2",
+				"short_name" : "FIL_TP_DSC"
+			},
+			{
+				"column_comments" : "The code of the district in which the road section is located.",
+				"column_name" : "GEOGRAPHIC_DISTRICT_CODE",
+				"data_precision" : "6",
+				"data_type" : "VARCHAR2",
+				"short_name" : "GEO_DST_CD"
+			},
+			{
+				"column_comments" : "The name of the district in which the road section is located.",
+				"column_name" : "GEOGRAPHIC_DISTRICT_NAME",
+				"data_precision" : "100",
+				"data_type" : "VARCHAR2",
+				"short_name" : "GEO_DST_NM"
+			},
+			{
+				"column_comments" : "The first day of the tenure. The day the tenure legally starts.",
+				"column_name" : "AWARD_DATE",
+				"data_precision" : "7",
+				"data_type" : "DATE",
+				"short_name" : "AWARD_DATE"
+			},
+			{
+				"column_comments" : "Latest expiry date due to extensions.",
+				"column_name" : "EXPIRY_DATE",
+				"data_precision" : "7",
+				"data_type" : "DATE",
+				"short_name" : "EXPIRY_DT"
+			},
+			{
+				"column_comments" : "Sequentially assigned number to identify a ministry client.",
+				"column_name" : "CLIENT_NUMBER",
+				"data_precision" : "8",
+				"data_type" : "VARCHAR2",
+				"short_name" : "CLIENT_NUM"
+			},
+			{
+				"column_comments" : "A code to uniquely identify, within each client, the addresses of different divisions or locations at which the client operates.",
+				"column_name" : "CLIENT_LOCATION_CODE",
+				"data_precision" : "2",
+				"data_type" : "VARCHAR2",
+				"short_name" : "CL_LOC_CD"
+			},
+			{
+				"column_comments" : "The name of the Ministry Client - Company or Individual. Entered as: the full corporate name if a Corporation; the full registered name if a Partnership; the legal name if an Individual.",
+				"column_name" : "CLIENT_NAME",
+				"data_precision" : "91",
+				"data_type" : "VARCHAR2",
+				"short_name" : "CLIENT_NM"
+			},
+			{
+				"column_comments" : "Identifies the location of the road tenure.",
+				"column_name" : "LOCATION",
+				"data_precision" : "120",
+				"data_type" : "VARCHAR2",
+				"short_name" : "LOCATION"
+			},
+			{
+				"column_comments" : "The life cycle state of the item.  One of Pending, Active or Retired.",
+				"column_name" : "LIFE_CYCLE_STATUS_CODE",
+				"data_precision" : "10",
+				"data_type" : "VARCHAR2",
+				"short_name" : "LIFE_ST_CD"
+			},
+			{
+				"column_comments" : "The default label to be used when displaying the feature on a map.  Consists of the FOREST_FILE_ID and the ROAD_SECTION_ID.",
+				"column_name" : "MAP_LABEL",
+				"data_precision" : "41",
+				"data_type" : "VARCHAR2",
+				"short_name" : "MAP_LABEL"
+			},
+			{
+				"column_name" : "FEATURE_LENGTH_M",
+				"data_precision" : "19",
+				"data_type" : "NUMBER",
+				"short_name" : "FEAT_LEN"
+			},
+			{
+				"column_comments" : "GEOMETRY is the column used to reference the spatial coordinates defining the feature. ",
+				"column_name" : "GEOMETRY",
+				"data_precision" : "64",
+				"data_type" : "SDO_GEOMETRY",
+				"short_name" : "GEOMETRY"
+			},
+			{
+				"column_comments" : "OBJECTID is a required attribute of feature classes and object classes in a geodatabase. ",
+				"column_name" : "OBJECTID",
+				"data_precision" : "38",
+				"data_type" : "NUMBER",
+				"short_name" : "OBJECTID"
+			},
+			{
+				"column_name" : "SE_ANNO_CAD_DATA",
+				"data_precision" : "4000",
+				"data_type" : "BLOB"
+			}
+		]
+	}
+]

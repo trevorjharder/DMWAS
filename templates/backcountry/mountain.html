@@ -15,7 +15,7 @@
       {{ state.label }}{% if state.status == 'bagged' and state.wished %} · On wishlist{% endif %}
     </p>
     {% if state.ascents %}<p>{{ state.ascents }} {{ 'ascent' if state.ascents == 1 else 'ascents' }} in your log</p>{% endif %}
-    <div class="bc-actions">
+    <div class="bc-actions bc-peak-actions">
       <a class="bc-button" href="{{ url_for('backcountry_personal.new_ascent', slug=mountain.slug) }}">{{ 'Record another ascent' if state.ascents else 'Bag this peak' }}</a>
       {% if state.wished %}
       <form method="post" action="{{ url_for('backcountry_personal.remove_wish', destination_id=mountain.id) }}">
@@ -25,7 +25,7 @@
       {% else %}
       <form method="post" action="{{ url_for('backcountry_personal.save_wish', slug=mountain.slug) }}">
         {{ csrf() }}
-        <button class="bc-secondary" type="submit">Add to wishlist</button>
+        <button class="bc-secondary" type="submit">Add peak to wishlist</button>
       </form>
       {% endif %}
     </div>

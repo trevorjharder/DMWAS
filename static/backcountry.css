@@ -153,7 +153,11 @@
 }
 
 .bc-map .leaflet-popup-content a {
-  display: inline-block;
+  text-decoration: underline;
+}
+
+.bc-map .bc-peak-actions {
+  gap: 0.35rem;
   margin-top: 0.35rem;
 }
 
@@ -223,6 +227,12 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.bc-peak-actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
 }
 
 .bc-card {
@@ -353,10 +363,6 @@
 .bc-peak-marker--bagged { background: #226247; }
 
 .bc-explore .bc-bagged-name { color: #226247; }
-
-.bc-map .bc-map-bag {
-  display: block;
-}
 
 @media (max-width: 38rem) {
   .bc-map {
