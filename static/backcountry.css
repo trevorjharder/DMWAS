@@ -102,6 +102,22 @@
   background: #eef5ef;
 }
 
+.bc-text-button {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bc-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.bc-text-button:hover {
+  color: #164b40;
+}
+
 .bc-shell :focus-visible {
   outline: 3px solid #a15a19;
   outline-offset: 2px;
@@ -154,6 +170,11 @@
 
 .bc-map .leaflet-popup-content a {
   text-decoration: underline;
+}
+
+.bc-map .leaflet-popup-content .bc-button {
+  color: white;
+  text-decoration: none;
 }
 
 .bc-map .bc-peak-actions {

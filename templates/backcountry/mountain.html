@@ -20,12 +20,12 @@
       {% if state.wished %}
       <form method="post" action="{{ url_for('backcountry_personal.remove_wish', destination_id=mountain.id) }}">
         {{ csrf() }}<input type="hidden" name="return_to" value="mountain">
-        <button class="bc-secondary" type="submit">Remove from wishlist</button>
+        <button class="bc-text-button" type="submit">Remove from wishlist</button>
       </form>
       {% else %}
       <form method="post" action="{{ url_for('backcountry_personal.save_wish', slug=mountain.slug) }}">
         {{ csrf() }}
-        <button class="bc-secondary" type="submit">Add peak to wishlist</button>
+        <button class="bc-text-button" type="submit">Add peak to wishlist</button>
       </form>
       {% endif %}
     </div>

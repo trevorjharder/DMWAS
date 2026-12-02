@@ -7,6 +7,42 @@
   const roadLayer = "WHSE_FOREST_TENURE.FTEN_ROAD_SECTION_LINES_SVW";
   const roadService = `https://openmaps.gov.bc.ca/geo/pub/${roadLayer}/ows`;
   const roadMinZoom = 13; // The provincial layer renders at 1:125,000 or closer.
+  const roadStyle = String.raw`<StyledLayerDescriptor xmlns="http://www.opengis.net/sld"
+      xmlns:ogc="http://www.opengis.net/ogc" version="1.0.0">
+    <NamedLayer><Name>pub:${roadLayer}</Name><UserStyle><FeatureTypeStyle>
+      <Rule>
+        <LineSymbolizer><Stroke><CssParameter name="stroke">#38a800</CssParameter></Stroke></LineSymbolizer>
+      </Rule>
+      <Rule>
+        <ogc:Filter><ogc:Not><ogc:PropertyIsNull>
+          <ogc:PropertyName>ROAD_SECTION_NAME</ogc:PropertyName>
+        </ogc:PropertyIsNull></ogc:Not></ogc:Filter>
+        <TextSymbolizer>
+          <Label>
+            <ogc:Function name="strTrim">
+              <ogc:Function name="strReplace">
+                <ogc:PropertyName>ROAD_SECTION_NAME</ogc:PropertyName>
+                <ogc:Literal>(?i)\(\s*R[0-9]{5}\s*\)|\bR[0-9]{5}\b</ogc:Literal>
+                <ogc:Literal></ogc:Literal>
+                <ogc:Literal>true</ogc:Literal>
+              </ogc:Function>
+            </ogc:Function>
+          </Label>
+          <Font>
+            <CssParameter name="font-family">Liberation Sans</CssParameter>
+            <CssParameter name="font-size">13</CssParameter>
+            <CssParameter name="font-weight">bold</CssParameter>
+          </Font>
+          <LabelPlacement><LinePlacement /></LabelPlacement>
+          <Fill><CssParameter name="fill">#111111</CssParameter></Fill>
+          <VendorOption name="autoWrap">100</VendorOption>
+          <VendorOption name="spaceAround">10</VendorOption>
+          <VendorOption name="goodnessOfFit">0.3</VendorOption>
+          <VendorOption name="group">true</VendorOption>
+        </TextSymbolizer>
+      </Rule>
+    </FeatureTypeStyle></UserStyle></NamedLayer>
+  </StyledLayerDescriptor>`;
   const copyright = '<a href="https://open.canada.ca/en/open-government-licence-canada/">Natural Resources Canada</a>';
   const districtCredit = '<a href="https://open.canada.ca/data/en/dataset/d1aff64e-dbfe-45a6-af97-582b7f6418b9">Province of British Columbia</a>';
   const roadCredit = '<a href="https://catalogue.data.gov.bc.ca/dataset/243c94a1-f275-41dc-bc37-91d8a2b26e10">B.C. forest tenure roads</a>';
@@ -68,6 +104,7 @@
       const actions = document.createElement("div");
       actions.className = "bc-peak-actions";
       const bag = document.createElement("a");
+      bag.className = "bc-button";
       bag.href = mountain.bag_url;
       bag.textContent = mountain.personal.ascents ? "Record another ascent" : "Bag this peak";
       actions.append(bag);
@@ -158,6 +195,7 @@
     });
     const roads = L.tileLayer.wms(roadService, {
       layers: "pub:" + roadLayer, format: "image/png", transparent: true, version: "1.3.0",
+      sld_body: roadStyle,
       attribution: roadCredit, minZoom: roadMinZoom, pane: "road-lines", referrerPolicy: "no-referrer",
     });
     const roadOverlay = L.layerGroup([roads]);
