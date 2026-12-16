@@ -77,6 +77,17 @@ def test_feature_flag_gates_navigation_and_direct_routes(app, client):
     assert client.post(ADMIN + "/imports").status_code == 404
 
 
+@pytest.mark.parametrize("path", ["/explore", API])
+def test_first_request_recovers_from_closed_idle_connection(app, client, path):
+    app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"] = True
+    with db.engine.connect() as connection:
+        driver = connection.connection.driver_connection
+    # Simulate a server disconnect after the connection returns to the pool.
+    driver.close()
+
+    assert client.get(path).status_code == 200
+
+
 def test_only_approved_rows_aliases_and_fields_are_public(client, catalog):
     public = create_mountain("Synthetic Ridge", "synthetic-ridge", (-127, 50.5),
                              elevation_m=1210, prominence_m=330, attribution="Fixture source")

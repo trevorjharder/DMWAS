@@ -635,7 +635,8 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         SECRET_KEY=secret_key or secrets.token_hex(32),
         SQLALCHEMY_DATABASE_URI=_database_uri(),
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
-        SQLALCHEMY_ENGINE_OPTIONS={"hide_parameters": True},
+        # Replace connections closed while idle before a request starts using them.
+        SQLALCHEMY_ENGINE_OPTIONS={"hide_parameters": True, "pool_pre_ping": True},
         PUBLIC_CONTACT_EMAIL=os.environ.get("PUBLIC_CONTACT_EMAIL", ""),
         PUBLIC_CONTACT_PHONE=os.environ.get("PUBLIC_CONTACT_PHONE", ""),
         PUBLIC_CONTACT_ADDRESS=os.environ.get("PUBLIC_CONTACT_ADDRESS", ""),
