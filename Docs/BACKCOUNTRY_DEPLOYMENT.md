@@ -68,6 +68,14 @@ Recheck versions and service identity when the database deployment changes. [Pos
 - Deploy the application to the Railway `Testing` web service. In that service, run `flask --app app publish-island-peaks` to preview the import and `flask --app app publish-island-peaks --apply` to publish it. The preview rolls back its transaction. Repeating the publish command preserves existing records and moderation decisions. A conflict aborts the whole snapshot for review. No new schema migration is needed.
 - Verify that the public `/api/backcountry/mountains` returns all 157 snapshot peaks, including the southernmost point, and that `/explore` opens with the full catalogue in view.
 
+## Phase 03 rollout
+
+1. Use Railway Testing (MAIN) only. Verify the service, database, recovery point and current revision `f2bca9921e45`. Use synthetic members and a synthetic mountain for acceptance. Keep `BACKCOUNTRY_MODERATION_ENABLED=false` during deployment.
+2. Apply the standard `flask --app app db upgrade` once through the deployment path. Check `flask --app app db current` for `13bcda031f06`. The application requires this schema even with moderation disabled because existing disclosure rules are always enforced.
+3. With geography enabled, set `BACKCOUNTRY_MODERATION_ENABLED=true` on the Testing web service. An active adult administrator can open **Review queue → Permissions** and enter the numeric part of a member number. Assign separate reviewers and contributors.
+4. From a mountain profile, submit an overview change. Check public text before and after review. Test feedback, resubmission, an unauthorized decision and simultaneous claims. Report a concern and hide the synthetic mountain. Verify public and member searches, direct links, shared records and export redaction. Review the audience and confirm restoration. Record the deployed commit and owner acceptance.
+5. To close the interface, turn moderation off while keeping the new application and schema. Existing restrictions and published text remain. If the application must revert to pre-Phase 03 code, first disable geographic access and keep it disabled until the older catalogue independently enforces all restrictions. A database downgrade destroys review history and grants. Obtain separate approval and verify recovery before using it. Previously downloaded data cannot be recalled.
+
 ## Future release workflow
 
 1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.

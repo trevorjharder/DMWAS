@@ -1,0 +1,26 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+{% if reviewing %}
+<nav class="bc-actions" aria-label="Queue filters">
+  {% for key,label in [('open','Open'), ('assigned','Assigned to me'), ('concerns','Concerns'), ('all','All reviews')] %}
+  <a class="{{ 'bc-button' if view == key else 'bc-secondary' }}" href="{{ url_for('.queue', view=key) }}" {% if view==key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<p>Concerns and removal requests appear first. Claim a submission before deciding.</p>
+{% else %}
+<p>Suggest changes or report a concern from a mountain page. Reviewers will leave feedback here.</p>
+{% endif %}
+<ul class="bc-review-list">
+  {% for row in rows %}
+  <li>
+    <div>
+      <span class="bc-muted">#{{ row.id }} · {{ kinds[row.kind] }} · Revision {{ row.number }}</span>
+      <h2><a href="{{ url_for('.review' if reviewing else '.contribution', item_id=row.id) }}">{{ row.destination.name if reviewing else names.get(row.destination_id, 'Mountain unavailable') }}</a></h2>
+      <small>{{ row.updated_at.strftime('%d %b %Y · %H:%M UTC') }}{% if reviewing and row.assignee_id %} · Assigned to member {{ row.assignee_id }}{% endif %}</small>
+    </div>
+    <strong class="bc-review-status">{% if not reviewing and row.unread %}New feedback · {% endif %}{{ states[row.state] }}</strong>
+  </li>
+  {% else %}<li>{{ 'No submissions in this queue.' if reviewing else 'You have no contributions yet.' }}</li>{% endfor %}
+</ul>
+{{ pages(view if reviewing else none) }}
+{% endblock %}

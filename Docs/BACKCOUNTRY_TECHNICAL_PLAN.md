@@ -24,6 +24,21 @@ Reuse Community Hub proposal, revisions, approval, registration, capacity, waitl
 - Signed-in expired or inactive members can export their own records. Signing in directly from the export page creates a restricted session when eligibility has lapsed. It grants access only to export and sign-out and checks eligibility again per request. The JSON export preserves the member's own notes and dates and omits hidden mountain names, identifiers and coordinates, other members' records and share tokens. Renewal restores full member access. [Login and session handling](../app.py)
 - The map shows text and symbols as well as colour. Bagged takes precedence on a marker and the wishlist badge remains visible. The dashboard counts distinct destinations and all ascents separately, groups known years and derives milestones from current records. The trip-report reminder is a personal flag and report creation begins in Phase 04. [Map client](../static/backcountry.js), [personal data model](../backcountry/personal.py)
 
+## Phase 03 implementation
+
+The [moderation blueprint](../backcountry/moderation_routes.py) uses existing member sessions, server-side feature flags, CSRF validation and private, non-cacheable responses. Active adults can propose a replacement overview or access note, report a concern or request removal. The catalogue editor retains control of authoritative names, coordinates and measurements. Members see their own submissions and a new-feedback notice in navigation. No email is sent.
+
+| Permission | Scope in Phase 03 |
+| --- | --- |
+| Moderator | Triage flags and removal requests on visible mountains. Claim, request changes, resolve or immediately hide a reported mountain. |
+| Geographic editor | Review both text fields independently, handle concerns and manage visibility on non-confidential mountains. No access to the existing administrator catalogue or membership operations through this grant. |
+| Stewardship coordinator | Grant can be recorded now. No Phase 03 review access from this role. Stewardship assessment is Phase 09. |
+| Active adult administrator | Manage grants, assign reviews to eligible reviewers and handle confidential geography. The self-review ban applies to administrators too. |
+
+Reviewers claim an item before a decision. They can release it, leave internal notes or request a new revision. A submitted replacement leaves the last approved text visible. Approval requires an unchanged mountain and submission. Published text, the revision reference and audit records commit together. Withdrawal or suspension clears only the field still controlled by that submission. A later independent edit ends that control. Draft text stays private, including earlier drafts of a submitted proposal.
+
+The [visibility policy](../backcountry/moderation.py) filters catalogue rows before limits, search, bounding-box calculations, shared histories and export lookups. Public and active-member audiences are supported. Restricted locations are withheld entirely until a safe generalization policy is approved. Confidential cases are limited to administrators. Keep locations that must not be collected out of the catalogue. Emergency suppression overrides the audience until explicit restoration. The moderation flag controls actions and navigation. It never bypasses existing restrictions.
+
 ## Proposed authorization matrix
 
 Capabilities from `permissions.py` remain the source of membership status. Evaluate destination, content revision, geographic visibility and ownership on every access. A delegated role is a limited grant, independent of administrative access elsewhere.

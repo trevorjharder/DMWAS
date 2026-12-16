@@ -18,6 +18,9 @@
     {% if mountain %}<p>{{ mountain.status|capitalize }} · {{ mountain.slug }}</p>{% endif %}
   </header>
   {% if error %}<p class="bc-error" role="alert">{{ error }}</p>{% endif %}
+  {% if mountain and moderation.geography and mountain.status == 'published' %}
+  <p><a href="{{ url_for('moderation.visibility', destination_id=mountain.id) }}">Manage visibility and suppression</a></p>
+  {% endif %}
   {% if editable %}
   <form method="post" class="bc-form bc-card">
     {{ csrf() }}

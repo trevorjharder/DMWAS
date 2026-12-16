@@ -1,0 +1,9 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+<p>Open a mountain from Explore to change its visibility. Hidden and members-only mountains appear here.</p>
+<ul class="bc-review-list">
+{% for mountain in rows %}<li><a href="{{ url_for('.visibility', destination_id=mountain.id) }}">{{ mountain.name }}</a></li>
+{% else %}<li>No restricted mountains in your scope.</li>{% endfor %}
+</ul>
+{{ pages() }}
+{% endblock %}

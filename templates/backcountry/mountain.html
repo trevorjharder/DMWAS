@@ -23,6 +23,13 @@
   {% endif %}
   <p>Map presence does not grant access. Verify current conditions and restrictions before travelling.</p>
   {% if mountain.attribution %}<p class="bc-muted">Source credit: {{ mountain.attribution }}</p>{% endif %}
+  {% if moderation.contributor %}
+  <nav class="bc-actions" aria-label="Mountain contributions">
+    <a class="bc-button" href="{{ url_for('moderation.propose', slug=mountain.slug) }}">Suggest a correction</a>
+    <a class="bc-secondary" href="{{ url_for('moderation.propose', slug=mountain.slug, concern=1) }}">Report a concern</a>
+    {% if moderation.geography %}<a class="bc-secondary" href="{{ url_for('moderation.visibility', destination_id=mountain.id) }}">Manage visibility</a>{% endif %}
+  </nav>
+  {% endif %}
 </article>
 {% endblock %}
 {% block scripts %}{% if state %}

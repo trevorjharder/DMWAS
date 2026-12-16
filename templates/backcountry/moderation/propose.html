@@ -1,0 +1,19 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+<h2><a href="{{ url_for('backcountry.mountain', slug=mountain.slug) }}">{{ mountain.name }}</a></h2>
+{% if concern %}
+<p>Describe what needs attention. Only reviewers and you can read the report. This service does not monitor emergencies.</p>
+{% else %}
+<p>Propose a replacement for one section. An editor will review it before publication. Include a source and leave out private or sensitive location details.</p>
+{% for field,label in choices.items() %}{% if mountain|attr(field) %}<details class="bc-card"><summary>Current {{ label|lower }}</summary><p>{{ mountain|attr(field) }}</p></details>{% endif %}{% endfor %}
+{% endif %}
+<form method="post" class="bc-card bc-form">
+  {{ csrf() }}<input type="hidden" name="destination_version" value="{{ mountain.version }}">
+  <label>{{ 'Request' if concern else 'Section' }}<select name="kind">{% for key,label in choices.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+  <label>{{ 'Concern or reason for removal' if concern else 'Proposed text' }}<textarea name="text" rows="7" required maxlength="{{ 2000 if concern else 4000 }}"></textarea></label>
+  {% if not concern %}<small>Up to 4,000 characters for an overview or 2,000 for access notes.</small>
+  <label>Source or first-hand observation (required for review)<input name="source" maxlength="300"></label>{% endif %}
+  <div class="bc-actions"><button class="bc-button" name="action" value="submit">Submit for review</button>
+  {% if not concern %}<button class="bc-secondary" name="action" value="draft">Save draft</button>{% endif %}</div>
+</form>
+{% endblock %}

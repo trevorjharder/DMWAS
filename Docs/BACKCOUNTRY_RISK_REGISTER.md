@@ -1,6 +1,8 @@
 # Backcountry Hub risk register
 
-Status reflects Phase 00 discovery. Role names identify proposed owners for confirmation by the Society.
+The initial risks reflect Phase 00 discovery. Role names identify proposed owners for confirmation by the Society.
+
+Phase 03 adds immediate suppression and separate geographic audiences. Earlier application versions do not enforce those rules. Keep geography disabled during any rollback to an older version until restrictions are independently verified. Reviewers must avoid putting confidential details into feedback or approved text. Free-text revision and audit retention, contributor terms and sensitive-location protocols remain open before real contributions. Use synthetic data for MAIN acceptance.
 
 | Risk | Severity | Evidence | Mitigation | Owner | Gate and status |
 | --- | --- | --- | --- | --- | --- |

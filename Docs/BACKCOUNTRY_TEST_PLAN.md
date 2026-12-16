@@ -77,6 +77,20 @@ The tests ran from the DMWAS root with a temporary SQLite base directory and out
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short --basetemp $isolatedTemp tests
 ```
 
+## Phase 03 verification
+
+Run from the DMWAS root with the isolated environment described above, a new temporary directory for each process and outbound settings cleared. The local suite uses one process per test module, up to four at a time. A focused repeat uses the following command.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short --basetemp $isolatedTemp tests/test_backcountry_moderation.py
+```
+
+The [moderation tests](../tests/test_backcountry_moderation.py) check roles, inactive accounts, CSRF and flag gates, private drafts, reviewer scope, stale decisions, feedback, independent fields, prior revisions, suspension, removal, export redaction, geographic access, permanent member deletion and migration rollback. The first run caught an ambiguous SQL subquery on the restricted list for delegated editors. The corrected query explicitly correlates with the destination.
+
+On a temporary loopback PostgreSQL 18 cluster with SSL, upgrade to `f2bca9921e45`, seed three synthetic users, a mountain and an ascent, then run `upgrade()` and `check()`. Two simultaneous reviewer claims produced HTTP 303 and 409. Two concurrent approvals by the successful reviewer also produced 303 and 409, with one approval event and the correct public overview. Downgrade to `f2bca9921e45` preserved the ascent. Re-upgrade and the final schema check passed. The temporary cluster was stopped and removed.
+
+Local Edge checks used separate synthetic contributor, reviewer and anonymous sessions. At 390 px the contributor submitted by keyboard and viewed the result. At 1440 px the reviewer claimed the item, then approved at 390 px. The contributor received feedback. The public profile contained the approved text and omitted the private source. After immediate suppression the same public URL returned 404. The checked forms and queue had no horizontal page overflow. Screen-reader acceptance, MAIN deployment, restore rehearsal and owner sign-off remain pending.
+
 ## Functional and negative scenarios
 
 | Phase | Automated coverage | Manual or integration acceptance |

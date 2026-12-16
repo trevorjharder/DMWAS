@@ -5,9 +5,9 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 | Release | Phase | Status | Acceptance evidence or required result |
 | --- | --- | --- | --- |
 | 1 Discovery and personal recreation | 00 Audit | Closed for Phase 01 kickoff | Seven documents drafted and local baseline run. Source files, crosswalk and initial boundary checked. Railway aliases, same-environment database and MAIN PostGIS absence verified. Dataset reuse, naming and boundary handling remain open. Review technical plan and governance gates. |
-| 1 | 01 Geographic foundation | Implemented locally. MAIN and owner acceptance pending. | Portable points, reviewable imports, district map, public catalogue and administrator editor. Real-source publication requires source clearance. |
-| 1 | 02 Peak bagging | Implemented locally. Hosted acceptance pending. | Ascent and wishlist ownership, date precision, personal markers, sharing, expiry and export. |
-| 2 Community knowledge | 03 Moderation foundation | Not started | Scoped review, hidden pending content, safe revisions and immediate suppression. |
+| 1 | 01 Geographic foundation | Deployed to MAIN. Public catalogue verified. | All 157 island peak coordinates matched the approved snapshot. See the Phase 02 deployment checks below. |
+| 1 | 02 Peak bagging | Accepted on December 15, 2026. | The owner confirmed signed-in testing and authorized Phase 03 after the MAIN checks below. |
+| 2 Community knowledge | 03 Moderation foundation | Implemented locally. MAIN and owner acceptance pending. | All 210 tests passed. PostgreSQL conflict and migration checks and local Edge workflows passed. |
 | 2 | 04 Trip reports | Not started | Multi-peak and unsuccessful trips, independent attachment approval and approved profile links. |
 | 2 | 05 GPS library | Not started | Safe parsing, missing-data semantics, disconnected segments, protected downloads and planned styling. |
 | 2 | 06 Conditions/advisories | Not started | Risk-appropriate review, dates, public advisories and redaction. |
@@ -27,12 +27,30 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 - Phase 00 involved documentation and read-only inspection, including isolated local tests. No dataset import, feature changes, migrations, dependency installation, provisioning, production data access, push or deployment occurred. [Risk register](BACKCOUNTRY_RISK_REGISTER.md)
 - The owner authorized Phase 01. Dataset reuse and recovery remain release dependencies.
 
+## Phase 03 record
+
+The owner accepted Phase 02 and authorized Phase 03 from `afb6dcd`. Keep moderation disabled by default. Use mountain descriptions and access notes as the first independently reviewed contributions. Add scoped grants, a priority queue for flags and removal requests, revision history, contributor feedback and geographic controls. Check denial, competing reviews, immediate hiding across public and personal views, regression and reversible migrations before MAIN testing. Reports and attachments remain Phase 04.
+
+### Local completion report
+
+- The [review desk](../backcountry/moderation_routes.py) supports administrator delegation, claims and assignment, revision decisions, private notes, in-app feedback, flags, withdrawal, suspension and audited visibility changes. Published text stays visible while a replacement awaits approval. Restrictions remain enforced when moderation is disabled.
+- All 210 tests passed across ten modules, including ten new moderation tests. The run reported six warnings in the existing site, directory and community profile suites. Temporary PostgreSQL 18 checks verified migrations and concurrent claims and approvals. Edge checks covered mobile and desktop review flows. [Test evidence](BACKCOUNTRY_TEST_PLAN.md#phase-03-verification)
+- No hosted migration, push, deployment or production change was made for this phase. Follow the [MAIN rollout](BACKCOUNTRY_DEPLOYMENT.md#phase-03-rollout) with synthetic records. Confirm governance decisions before real contributions and obtain owner acceptance before Phase 04.
+
 ## Phase 02 record
 
 - The owner authorized implementation after a clean Phase 01 check. All 10 Phase 01 geographic tests passed before implementation. The Phase 01 revision had already reached MAIN with its geographic flag off. Hosted acceptance and real-data clearance remain open.
 - Added active-member ascent forms, private notes, multiple ascents per mountain, independent wishlists, personal map markers and filters, dashboard totals and milestones. Record a reminder for a later trip report. Phase 04 provides report creation.
 - Added member-only sharing by individually revocable links or an explicitly enabled history link. Both accounts must remain active adult members. Added scoped export sign-in after expiry, with current catalogue visibility applied to third-party data. [Technical plan](BACKCOUNTRY_TECHNICAL_PLAN.md#phase-02-implementation)
 - The local revision adds personal tables and supports catalogue merges and account deletion. [Schema](BACKCOUNTRY_SCHEMA_PLAN.md#phase-02-implementation), [verification](BACKCOUNTRY_TEST_PLAN.md#phase-02-verification), [rollout](BACKCOUNTRY_DEPLOYMENT.md#phase-02-rollout)
+
+### December 15, 2026 — Phase 02 deployment checks
+
+- Railway Testing (MAIN) and GitHub `main` both ran revision `afb6dcd`. The [GitHub test run](https://github.com/trevorjharder/DMWAS/actions/runs/49716673457) passed. A read-only check of the Testing PostgreSQL service confirmed Alembic revision `f2bca9921e45`.
+- The application checks pooled connections before reuse. In a disposable local PostgreSQL 18 cluster, the first Explore and map API requests after idle SSL disconnects succeeded with the fix. The first API request after a restart also succeeded. All 200 local tests passed.
+- Three live checks each of `/explore` and `/api/backcountry/mountains` returned HTTP 200. Each API response contained 157 distinct slugs and matched the snapshot coordinates to five decimal places. A mountain profile loaded. Anonymous requests to the dashboard, wishlist and export redirected to login, and the personal map API returned HTTP 401.
+- All 23 geography and personal tests passed inside the deployed Testing web service with synthetic accounts and isolated SQLite databases. They covered repeated ascents on one peak, cross-account access, wishlist changes, sharing and revocation, expiry, redacted export and renewal.
+- The live HTTP checks were signed out. The owner subsequently confirmed signed-in testing and accepted Phase 02. Production was unchanged.
 
 ## Phase 01 record
 

@@ -11,6 +11,7 @@ from .catalogue import (
 from .geography import BOUNDARY_VERSION, REGION_SLUG, district_boundary, parse_coordinate
 from .intake import ISLAND_PEAKS_SOURCE, MAX_UPLOAD_BYTES, commit_import, plan_rows, preview_upload
 from .models import BackcountryRegion, Destination, DestinationAudit, DestinationName, DestinationSource, ImportBatch
+from .moderation import FIELDS, Restriction, detach_publication, visible_destination
 from .personal import STATUSES, activity_filter, can_log, lock_destinations, merge_personal_records, personal_states
 
 bp = Blueprint("backcountry", __name__)
@@ -42,6 +43,7 @@ def close_failed_write(response):
 def public_mountains():
     return active_destinations().where(
         Destination.status == "published",
+        visible_destination(),
         db.exists().where(BackcountryRegion.slug == Destination.region_slug,
                           BackcountryRegion.boundary_version == BOUNDARY_VERSION,
                           BackcountryRegion.enabled.is_(True)),
@@ -73,7 +75,8 @@ def public_detail(slug):
     if mountain:
         return mountain, False
     target_id = db.session.scalar(db.select(Destination.merged_into_id).where(
-        Destination.slug == slug, Destination.status == "merged", Destination.public_redirect.is_(True)
+        Destination.slug == slug, Destination.status == "merged", Destination.public_redirect.is_(True),
+        visible_destination(),
     ))
     if target_id:
         target = db.session.scalar(public_mountains().where(Destination.id == target_id))
@@ -269,6 +272,11 @@ def _merge(origin, target):
     if origin.id == target.id or origin.status == "merged" or target.status in {"merged", "archived"}:
         raise ValueError("Choose a different, active catalogue record as the merge target.")
     lock_destinations(origin.id, target.id)
+    if db.session.scalar(db.select(Restriction.destination_id).where(
+        Restriction.destination_id.in_((origin.id, target.id)),
+        db.or_(Restriction.suppressed.is_(True), Restriction.audience != "public"),
+    )):
+        raise ValueError("Resolve geographic restrictions before merging these mountains.")
     merge_personal_records(origin.id, target.id)
     target_names = set(db.session.scalars(db.select(DestinationName.search_name).where(
         DestinationName.destination_id == target.id
@@ -363,6 +371,9 @@ def edit_mountain(mountain_id=None):
             else:
                 previous = {field: getattr(entry, field) for field in fields}
                 previous["status"] = entry.status
+                for field in FIELDS:
+                    if fields[field] != previous[field]:
+                        detach_publication(entry, field)
                 for field, value in fields.items():
                     setattr(entry, field, value)
                 entry.search_name = name_key

@@ -1,0 +1,51 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% macro version(row) %}{{ csrf() }}<input type="hidden" name="version" value="{{ row.version }}">{% endmacro %}
+{% macro pages(view=none) %}
+  {% if more or number > 1 %}
+  <nav class="bc-pagination" aria-label="Pages">
+    {% if number > 1 %}<a href="{{ url_for(request.endpoint, view=view, page=number-1) }}">Previous</a>{% endif %}
+    <span>Page {{ number }}</span>
+    {% if more %}<a href="{{ url_for(request.endpoint, view=view, page=number+1) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}
+{% macro audit(events) %}
+  <section><h2>Review history</h2>
+  <ol class="bc-timeline">
+    {% for event in events %}
+    <li><strong>{{ event.action|replace('_', ' ')|capitalize }}</strong>
+      <span class="bc-muted">{{ event.created_at.strftime('%d %b %Y · %H:%M UTC') }}
+      {% if event.actor_id %} · Member {{ event.actor_id }}{% endif %}{% if event.number %} · Revision {{ event.number }}{% endif %}</span>
+      {% if event.feedback %}<p>Feedback · {{ event.feedback }}</p>{% endif %}
+      {% if event.internal %}<p>Internal · {{ event.internal }}</p>{% endif %}
+    </li>
+    {% else %}<li>No decisions recorded yet.</li>{% endfor %}
+  </ol></section>
+{% endmacro %}
+{% macro previous(revisions) %}
+  <section><h2>Revision history</h2>
+  {% for r in revisions %}
+    <details class="bc-card" {% if loop.first %}open{% endif %}>
+      <summary>Revision {{ r.number }} · {{ r.created_at.strftime('%d %b %Y · %H:%M UTC') }}{% if item.published_number == r.number %} · Published{% endif %}</summary>
+      <p class="bc-review-text">{{ r.body }}</p>
+      {% if r.source %}<p>Source · {{ r.source }}</p>{% endif %}
+    </details>
+  {% endfor %}</section>
+{% endmacro %}
+{% block content %}
+<section class="bc-shell bc-review">
+  <nav class="bc-actions" aria-label="Contribution tools">
+    <a href="{{ url_for('backcountry.explore') }}">Explore</a>
+    <a href="{{ url_for('.mine') }}">My contributions</a>
+    {% if moderation.reviewer %}<a href="{{ url_for('.queue') }}">Review queue</a>{% endif %}
+    {% if moderation.geography %}<a href="{{ url_for('.geography') }}">Restricted mountains</a>{% endif %}
+    {% if moderation.admin %}<a href="{{ url_for('.permissions') }}">Permissions</a>{% endif %}
+  </nav>
+  <header class="bc-header">
+    <p>Backcountry{% if item %} · Submission #{{ item.id }} · {{ states[item.state] }}{% endif %}</p>
+    <h1>{{ title }}</h1>
+  </header>
+  {% block workspace %}{% endblock %}
+</section>
+{% endblock %}

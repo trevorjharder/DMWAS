@@ -8,6 +8,55 @@
   color: var(--bc-ink);
 }
 
+.bc-review {
+  max-width: 52rem;
+  overflow-wrap: anywhere;
+}
+
+.bc-review summary {
+  cursor: pointer;
+  padding: 0.6rem 0;
+  font-weight: 600;
+}
+
+.bc-review-list,
+.bc-timeline {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.bc-review-list li,
+.bc-timeline li {
+  border-top: 1px solid var(--bc-line);
+  padding: 1rem 0;
+}
+
+.bc-review-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bc-review-list h2 {
+  font-size: 1.25rem;
+  margin: 0.25rem 0;
+}
+
+.bc-review-status {
+  background: #e3efe6;
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.7rem;
+  color: #154b3c;
+}
+
+.bc-review-text,
+.bc-timeline p {
+  white-space: pre-wrap;
+}
+
 .bc-header {
   padding: 0 0 1rem;
 }

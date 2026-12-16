@@ -37,6 +37,14 @@ Longitude and latitude are range-checked. The application applies an exact point
 
 Revision `f2bca9921e45` follows `e1bca7604d12` and adds ascents, a wishlist join table and one optional history-link record per owner. Ascents store date precision and only known year, month and day components. A per-owner create key makes retries idempotent while allowing multiple entries on the same mountain. The wishlist key is owner and destination. Ascent edits and deletions use version checks. Catalogue merges move ascents and consolidate wishlist duplicates within the same transaction. Permanent account deletion removes the associated personal rows and links. Downgrading removes the three Phase 02 tables and retains the geographic catalogue. [Migration](../migrations/versions/f2bca9921e45_backcountry_personal_recreation.py)
 
+## Phase 03 implementation
+
+[Revision `13bcda031f06`](../migrations/versions/13bcda031f06_backcountry_moderation.py) follows `f2bca9921e45`. It adds Backcountry grants, restrictions, submissions, immutable numbered revisions and review events. Events reference the exact submission and revision together. A partial unique index permits one live submission per destination field. New proposals reference the destination version reviewed by their author. Approval copies only the reviewed field into the existing catalogue and advances its version. No new service or extension is required.
+
+Moderation writes take the existing regional write lock before checking grants and versions. The lock serializes moderation writes for the district. Reassess contention before increasing volume. Account deletion removes grants, unassigns work and detaches author and actor keys. Approved material and review evidence remain, including free text that may contain personal information. Contributor terms and retention require Society approval before a real pilot.
+
+Downgrade drops the five moderation tables. It first marks published mountains with non-public audiences or suppression as restricted in the Phase 01 catalogue. An older binary alone cannot enforce the new restrictions. See the [rollout instructions](BACKCOUNTRY_DEPLOYMENT.md#phase-03-rollout).
+
 ## Constraints and indexes
 
 - Use typed non-null foreign keys on required relationships, unique slug and source-system/source-ID keys, unique position within ordered collections, and unique key pairs for wishlist, vote, bookmarks and participants. Merge records transactionally, remap dependent relationships and preserve aliases, slugs and review history. Constrain legal state values and require checkable invariants on coordinates, dates, dimensions and nonnegative counts.

@@ -1,0 +1,22 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+<h2>{{ mountain.name }}</h2>
+<p><strong>{{ 'Hidden from all visitors and members' if rule and rule.suppressed else 'Current audience' }} · {{ levels[rule.audience] if rule else 'Public' }}</strong></p>
+<p>Restricted mountains are withheld from the map and profiles. Confidential records are limited to administrators. Earlier downloads cannot be recalled.</p>
+<form method="post" class="bc-form bc-card">{{ version(mountain) }}
+  <label>Internal reason<textarea rows="2" name="reason" maxlength="1000" required></textarea></label>
+  {% if rule and rule.suppressed %}
+  <label class="bc-check"><input type="checkbox" name="confirmed" value="yes" required>I have checked the audience and current text.</label>
+  <button class="bc-secondary" name="action" value="restore">Restore to selected audience</button>
+  {% else %}<button class="bc-button" name="action" value="suppress">Hide immediately</button>{% endif %}
+</form>
+<form method="post" class="bc-form bc-card">{{ version(mountain) }}
+  <label>Audience<select name="audience">{% for key,label in levels.items() if key != 'confidential' or moderation.admin %}
+    <option value="{{ key }}" {% if rule and key == rule.audience %}selected{% endif %}>{{ label }}</option>
+  {% endfor %}</select></label>
+  {% if rule and rule.suppressed %}<p>Changing the audience leaves this mountain hidden until you restore it.</p>{% endif %}
+  <label>Internal reason<textarea rows="2" name="reason" maxlength="1000" required></textarea></label>
+  <button class="bc-secondary" name="action" value="audience">Save audience</button>
+</form>
+{{ audit(events) }}
+{% endblock %}

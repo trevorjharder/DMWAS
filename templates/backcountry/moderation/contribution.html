@@ -1,0 +1,32 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+{% if visible %}<h2><a href="{{ url_for('backcountry.mountain', slug=item.destination.slug) }}">{{ item.destination.name }}</a></h2>
+{% else %}<p>This mountain is currently unavailable.</p>{% endif %}
+{% if events %}
+<section class="bc-card"><h2>Reviewer feedback</h2>
+  {% if visible %}{% for event in events %}<p><strong>Revision {{ event.number }}</strong> · {{ event.feedback }}</p>{% endfor %}
+  {% else %}<p>Feedback is hidden while the mountain is unavailable.</p>{% endif %}
+  {% if item.unread %}<form method="post">{{ version(item) }}<button class="bc-secondary" name="action" value="acknowledge">Mark as read</button></form>{% endif %}
+</section>
+{% endif %}
+{% if visible %}
+  {{ previous(revisions) }}
+  {% if item.state in editable and (item.kind in fields or item.state == 'changes_requested') %}
+  <form method="post" class="bc-card bc-form">
+    <h2>New revision</h2>
+    {{ version(item) }}<input type="hidden" name="destination_version" value="{{ item.destination.version }}">
+    {% if item.kind in fields %}<p>Current catalogue text · {{ item.destination|attr(item.kind) or 'None' }}</p>{% endif %}
+    <label>Text<textarea name="text" required rows="6" maxlength="{{ 4000 if item.kind == 'description' else 2000 }}">{{ revisions[0].body }}</textarea></label>
+    {% if item.kind in fields %}<label>Source or first-hand observation<input name="source" maxlength="300" value="{{ revisions[0].source or '' }}"></label>{% endif %}
+    <div class="bc-actions"><button class="bc-button" name="action" value="submit">Submit for review</button>
+      {% if item.kind in fields and not item.published_number %}<button class="bc-secondary" name="action" value="draft">Save draft</button>{% endif %}</div>
+  </form>
+  {% endif %}
+{% endif %}
+{% if item.state not in ['withdrawn','archived'] or item.published_number %}
+<form method="post" class="bc-card">{{ version(item) }}
+  {% if item.published_number %}<p>Withdrawal also removes your published text from this mountain.</p>{% endif %}
+  <button class="bc-secondary" name="action" value="withdraw">Withdraw contribution</button>
+</form>
+{% endif %}
+{% endblock %}

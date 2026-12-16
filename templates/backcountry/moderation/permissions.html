@@ -1,0 +1,22 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+<p>Geographic editors review corrections, handle concerns and control visibility. Moderators handle concerns and can hide a reported mountain. Stewardship coordinators have no catalogue review permissions.</p>
+<form method="post" class="bc-form bc-card">
+  {{ csrf() }}
+  <label>Member number (digits only)<input name="member" inputmode="numeric" required></label>
+  <label>Permission group<select name="role">{% for key,label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+  <label>Reason<input name="reason" maxlength="500" required></label>
+  <button class="bc-button" name="action" value="grant">Grant permission</button>
+</form>
+<h2>Delegated permissions</h2>
+{% for grant in rows %}
+<form method="post" class="bc-card bc-form">
+  {{ csrf() }}<input type="hidden" name="member" value="{{ grant.user_id }}"><input type="hidden" name="role" value="{{ grant.role }}">
+  <strong>Member {{ grant.user_id }} · {{ roles[grant.role] }}</strong>
+  <label>Reason for revocation<input name="reason" maxlength="500" required></label>
+  <button class="bc-secondary" name="action" value="revoke">Revoke permission</button>
+</form>
+{% else %}<p>No delegated permissions.</p>{% endfor %}
+{{ pages() }}
+{{ audit(events) }}
+{% endblock %}

@@ -39,6 +39,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from activities import register_activities
 from backcountry.island_peaks import publish_island_peaks
+from backcountry.moderation import detach_member, navigation as moderation_navigation
+from backcountry.moderation_routes import bp as moderation_blueprint
 from backcountry.personal import delete_personal_records
 from backcountry.personal_routes import EXPORT_ENDPOINT, bp as backcountry_personal_blueprint
 from backcountry.routes import bp as backcountry_blueprint
@@ -652,6 +654,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         ACTIVITY_ACTIONS_PER_MINUTE=30,
         BACKCOUNTRY_GEOGRAPHIC_ENABLED=_environment_flag("BACKCOUNTRY_GEOGRAPHIC_ENABLED", False),
         BACKCOUNTRY_PERSONAL_ENABLED=_environment_flag("BACKCOUNTRY_PERSONAL_ENABLED", False),
+        BACKCOUNTRY_MODERATION_ENABLED=_environment_flag("BACKCOUNTRY_MODERATION_ENABLED", False),
         MAX_CONTENT_LENGTH=4 * 1024 * 1024,
         DIRECTORY_REQUESTS_PER_MINUTE=60,
         COMMUNITY_MESSAGING_ENABLED=_environment_flag(
@@ -692,13 +695,17 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
 
     @app.before_request
     def protect_post_requests() -> None:
+        if request.blueprint == "moderation" and not (
+            app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"] and app.config["BACKCOUNTRY_MODERATION_ENABLED"]
+        ):
+            abort(404)
         if request.blueprint == "backcountry" and not app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"]:
             abort(404)
         if request.blueprint == "backcountry_personal" and not app.config["BACKCOUNTRY_PERSONAL_ENABLED"]:
             abort(404)
         if request.method != "POST":
             return
-        if request.blueprint == "backcountry_personal":
+        if request.blueprint in {"backcountry_personal", "moderation"}:
             request.max_content_length = 24 * 1024
         if request.blueprint == "messaging":
             request.max_content_length = 24 * 1024
@@ -766,6 +773,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         can_review_members = has_capability(current_user, Capability.ADMIN_REVIEW)
         return {
             "current_user": current_user,
+            "moderation": moderation_navigation(current_user),
             "can_access_resources": has_capability(current_user, Capability.ACCOUNT_ACCESS),
             "can_manage_profile": not session.get("backcountry_export_only") and has_capability(
                 current_user, Capability.PROFILE_MANAGEMENT
@@ -800,7 +808,8 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        if (request.blueprint in {"activities", "registrations", "messaging", "backcountry", "backcountry_personal"}
+        if (request.blueprint in {"activities", "registrations", "messaging", "backcountry",
+                                 "backcountry_personal", "moderation"}
                 or request.path.startswith(("/member", "/api/community", "/admin/community"))):
             response.headers["Cache-Control"] = "private, no-store"
             response.vary.add("Cookie")
@@ -1832,6 +1841,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         detach_member_registrations(member.id)
         forget_network_member(member.id)
         delete_personal_records(member.id)
+        detach_member(member.id)
         MembershipDetails.query.filter_by(user_id=member.id).delete(
             synchronize_session=False
         )
@@ -2123,6 +2133,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         click.echo("Administrator account created.")
 
     app.register_blueprint(backcountry_blueprint)
+    app.register_blueprint(moderation_blueprint)
     app.register_blueprint(backcountry_personal_blueprint)
     app.cli.add_command(publish_island_peaks)
     register_activities(app, User=User, CommunityProfile=CommunityProfile, MembershipDetails=MembershipDetails,

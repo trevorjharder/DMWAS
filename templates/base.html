@@ -114,6 +114,10 @@
         {% elif can_export_backcountry %}
         <a href="{{ url_for('backcountry_personal.export') }}">Export Backcountry data</a>
         {% endif %}
+        {% if moderation.contributor %}
+        <a href="{{ url_for('moderation.mine') }}">My contributions{% if moderation.unread %} · New feedback{% endif %}</a>
+        {% if moderation.reviewer %}<a href="{{ url_for('moderation.queue') }}">Review queue</a>{% endif %}
+        {% endif %}
         {% if can_use_activity_workspace %}
         <a
           href="{{ url_for('activities.member_list') }}"

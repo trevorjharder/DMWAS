@@ -26,6 +26,7 @@ class Capability(str, Enum):
     BACKCOUNTRY_PERSONAL = "backcountry_personal"
     BACKCOUNTRY_SHARE = "backcountry_share"
     BACKCOUNTRY_EXPORT = "backcountry_export"
+    BACKCOUNTRY_CONTRIBUTE = "backcountry_contribute"
 
 
 class MembershipDetailsLike(Protocol):
@@ -134,6 +135,7 @@ def has_capability(
         Capability.ADULT_DIRECTORY,
         Capability.ADULT_MESSAGING,
         Capability.BACKCOUNTRY_SHARE,
+        Capability.BACKCOUNTRY_CONTRIBUTE,
     }:
         return active_adult
     if capability is Capability.ADMIN_REVIEW:

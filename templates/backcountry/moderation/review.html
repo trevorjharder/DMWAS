@@ -1,0 +1,56 @@
+{% extends "backcountry/moderation/layout.html" %}
+{% block workspace %}
+<h2>{{ item.destination.name }}</h2>
+{% if moderation.geography and item.destination.status == 'published' %}
+<p><a href="{{ url_for('.visibility', destination_id=item.destination_id) }}">Manage visibility or hide immediately</a></p>
+{% endif %}
+{% if item.kind in fields %}
+<section class="bc-card"><h2>Current catalogue text</h2><p class="bc-review-text">{{ item.destination|attr(item.kind) or 'No text yet.' }}</p></section>
+{% if item.destination.version != revisions[0].destination_version %}
+<p class="bc-error">The catalogue changed after submission. Request a new revision before approval.</p>
+{% endif %}
+{% endif %}
+{{ previous(revisions) }}
+{% if item.state in ('pending', 'under_review') %}
+<section class="bc-card">
+  {% if item.assignee_id %}<p>Assigned to member {{ item.assignee_id }}.</p>
+  {% else %}<form method="post">{{ version(item) }}<button class="bc-button" name="action" value="claim">Claim review</button></form>{% endif %}
+  {% if moderation.admin %}
+  <details><summary>Assign to a reviewer</summary>
+  <form method="post" class="bc-form">{{ version(item) }}
+    <label>Reviewer member number (digits only)<input name="member" inputmode="numeric" required></label>
+    <button class="bc-secondary" name="action" value="assign">Assign review</button>
+  </form></details>
+  {% endif %}
+</section>
+{% endif %}
+{% if item.state == 'under_review' and item.assignee_id == current_user.id %}
+<form method="post" class="bc-card bc-form">
+  {{ version(item) }}<input type="hidden" name="destination_version" value="{{ item.destination.version }}">
+  <h2>Review decision</h2>
+  <p>Check source, privacy, sensitive locations and access claims. Approval publishes the proposed text without its source. It does not verify safety or grant access.</p>
+  <label>Feedback to contributor (required for decisions)<textarea rows="3" name="feedback" maxlength="1500"></textarea></label>
+  <label>Internal reviewer note<textarea rows="3" name="internal" maxlength="2000"></textarea></label>
+  <div class="bc-actions">
+    {% if item.kind in fields %}
+      {% if item.destination.version == revisions[0].destination_version %}<button class="bc-button" name="action" value="approve">Approve and publish</button>{% endif %}
+    {% else %}
+      <button class="bc-button" name="action" value="resolve">Resolve concern</button>
+      <button class="bc-secondary" name="action" value="suppress">Hide mountain and resolve</button>
+    {% endif %}
+    <button class="bc-secondary" name="action" value="request_changes">Request changes</button>
+    <button class="bc-secondary" name="action" value="reject">Reject</button>
+    <button class="bc-secondary" name="action" value="note">Save internal note only</button>
+    <button class="bc-secondary" name="action" value="release">Release claim</button>
+  </div>
+</form>
+{% endif %}
+{% if item.published_number or item.state in ('withdrawn','rejected','suspended') %}
+<form method="post" class="bc-form bc-card">{{ version(item) }}
+  <label>Internal reason<textarea name="internal" maxlength="2000" required></textarea></label>
+  {% if item.published_number %}<button class="bc-secondary" name="action" value="suspend">Immediately remove published text</button>
+  {% else %}<button class="bc-secondary" name="action" value="archive">Archive review</button>{% endif %}
+</form>
+{% endif %}
+{{ audit(events) }}
+{% endblock %}
