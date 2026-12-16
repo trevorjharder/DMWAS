@@ -7,6 +7,8 @@ from sqlalchemy.orm.exc import StaleDataError
 from extensions import db
 from permissions import Capability, has_capability
 from .models import Destination
+from .moderation import eligible
+from .reports import enabled as reports_enabled
 from .personal import (
     Ascent, AscentHistoryShare, TOKEN_RE, VISIBILITIES, WishlistPeak,
     activity_filter, ascent_fields, date_label, insert_once, lock_destinations,
@@ -226,6 +228,8 @@ def new_ascent(slug):
     _save()
     if form_action:
         if from_map:
+            if reports_enabled() and eligible(g.current_user):
+                return "", 201, {"X-Trip-Report-URL": url_for("reports.new", ascent=saved.id)}
             return "", 201
         state = personal_states(g.current_user.id, [mountain.id])[mountain.id]
         return render_template("backcountry/_mountain_activity.html", mountain=mountain, state=state), 201

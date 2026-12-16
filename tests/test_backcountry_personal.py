@@ -165,6 +165,35 @@ def test_bag_ascent_dialog_saves_in_place_and_preserves_validation_errors(client
     assert b"2 ascents in your log" in detail.data and b"Record another ascent" in detail.data
 
 
+def test_map_save_offers_report_for_the_saved_ascent_only(app, client, peaks):
+    owner, _, youth, first, _, _ = peaks
+    login_as(client, owner.id)
+    prompt = b'id="trip-report-prompt"'
+    assert prompt not in client.get("/explore").data
+    app.config.update(BACKCOUNTRY_REPORTS_ENABLED=True, BACKCOUNTRY_MODERATION_ENABLED=True)
+    assert prompt in client.get("/explore").data
+    assert prompt not in client.get(f"/explore/mountains/{first.slug}").data
+    path = f"{LOG}/mountains/{first.slug}/bag?dialog=1"
+    fields = {"csrf_token": TOKEN, "create_key": new_token(), "ascent_date": "2024-02-29",
+              "notes": "Do not copy private notes"}
+    header = "X-Trip-Report-URL"
+    assert header not in client.post(path, data={**fields, "create_key": new_token()}).headers
+    path += "&from=map"
+    assert header not in client.post(path, data={**fields, "ascent_date": "invalid"}).headers
+    saved = client.post(path, data=fields)
+    assert saved.status_code == 201
+    ascent = db.session.query(Ascent).filter_by(create_key=fields["create_key"]).one()
+    url = saved.headers[header]
+    assert url == f"{LOG}/reports/new?ascent={ascent.id}"
+    assert client.post(path, data=fields).headers[header] == url
+    editor = client.get(url)
+    assert b'2024-02-29' in editor.data and b'Summit reached' in editor.data
+    assert b'Do not copy private notes' not in editor.data
+    login_as(client, youth.id)
+    assert prompt not in client.get("/explore").data
+    assert header not in client.post(path, data={**fields, "create_key": new_token()}).headers
+
+
 def test_personal_map_wishlist_and_unknown_record_protection(client, peaks):
     owner, peer, _, first, second, private = peaks
     assert client.get(MAP).status_code == 401

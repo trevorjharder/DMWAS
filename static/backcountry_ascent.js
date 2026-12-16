@@ -9,6 +9,7 @@
   const message = dialog.querySelector("[data-ascent-message]");
   const close = dialog.querySelector("[data-ascent-close]");
   const feedback = document.querySelector("#ascent-feedback");
+  const reportPrompt = document.querySelector("#trip-report-prompt");
   let opening;
   let opener;
 
@@ -95,6 +96,11 @@
         }
         feedback.textContent = "Ascent saved.";
         document.dispatchEvent(new Event("backcountry:ascent-saved"));
+        const reportUrl = response.headers.get("X-Trip-Report-URL");
+        if (reportPrompt && reportUrl) {
+          reportPrompt.querySelector("[data-write-report]").href = reportUrl;
+          reportPrompt.showModal();
+        }
       } else {
         await showForm(response);
       }

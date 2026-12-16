@@ -53,6 +53,17 @@
       </form>
     </template>
     {% include "backcountry/_ascent_dialog.html" %}
+    {% if reports_enabled and moderation.contributor %}
+    <dialog class="bc-card bc-ascent-dialog" id="trip-report-prompt"
+            aria-labelledby="trip-prompt-title" aria-describedby="trip-prompt-question">
+      <h2 id="trip-prompt-title">Ascent saved</h2>
+      <p id="trip-prompt-question">Would you like to write a trip report for this ascent?</p>
+      <form method="dialog" class="bc-actions">
+        <a class="bc-button" data-write-report>Write a trip report</a>
+        <button class="bc-secondary" type="submit" autofocus>Not now</button>
+      </form>
+    </dialog>
+    {% endif %}
     {% endif %}
     <noscript><p>Enable JavaScript to use the map. The mountain list works without it.</p></noscript>
   </div>
