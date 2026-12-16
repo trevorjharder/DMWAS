@@ -1,0 +1,25 @@
+{% set info = edition.details %}
+<article class="trip-story">
+  <p class="bc-muted">{{ edition.start }}{% if edition.end %} to {{ edition.end }}{% endif %} · {{ edition.trip_type }}{% if edition.route %} · {{ edition.route }}{% endif %}</p>
+  <ul class="trip-stops">
+    {% for peak in edition.peaks %}
+    <li><a href="{{ url_for('backcountry.mountain', slug=peak.destination.slug) }}">{{ peak.destination.name }}</a>
+      <span>{{ peak.outcome }}{% if peak.day %} · {{ peak.day }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <dl class="bc-facts">{% for name,pair in metrics.items() if info[name] %}<div><dt>{{ pair[0] }}</dt><dd>{{ info[name] }}</dd></div>{% endfor %}</dl>
+  {% if info.narrative %}<p class="bc-review-text">{{ info.narrative }}</p>{% endif %}
+  {% if info.advice %}<aside class="bc-card"><h2>What I wish I’d known</h2><p class="bc-review-text">{{ info.advice }}</p></aside>{% endif %}
+  {% for group,fields in notes.items() %}
+    {% set rows = namespace(found=false) %}
+    {% for name in fields if info[name] %}{% set rows.found=true %}{% endfor %}
+    {% if rows.found or (loop.first and (info.road or info.vehicle or info.observed)) or (loop.index==2 and info.trail) %}
+    <section><h2>{{ group }}</h2>
+      {% if loop.first %}<p>{{ [info.road, info.vehicle, info.observed]|select|join(' · ') }}</p>{% elif loop.index==2 and info.trail %}<p>{{ info.trail }}</p>{% endif %}
+      <dl class="trip-notes">{% for name,label in fields.items() if info[name] %}<div><dt>{{ label }}</dt><dd>{{ info[name] }}</dd></div>{% endfor %}</dl>
+    </section>
+    {% endif %}
+  {% endfor %}
+  <dl class="trip-notes">{% for name,scale in scales.items() if info[name] %}<div><dt>{{ scale[0] }}</dt><dd>{{ info[name] }}/5 · {{ scale[info[name]] }}</dd></div>{% endfor %}</dl>
+  <p class="bc-muted">These are dated member observations. The Society has not verified safety, conditions or access.</p>
+</article>

@@ -45,6 +45,10 @@ Moderation writes take the existing regional write lock before checking grants a
 
 Downgrade drops the five moderation tables. It first marks published mountains with non-public audiences or suppression as restricted in the Phase 01 catalogue. An older binary alone cannot enforce the new restrictions. See the [rollout instructions](BACKCOUNTRY_DEPLOYMENT.md#phase-03-rollout).
 
+## Phase 04 implementation
+
+Revision `24bcda041f07` follows `13bcda031f06`. It adds reports, immutable editions, edition peaks, reviewed components and member reactions. Each report has a private mutable draft and a Phase 03 submission that points to the published edition number. Submitted peak rows hold order, outcome and optional date. Components belong to a specific edition. The unique live-field index remains limited to catalogue corrections, allowing multiple reports on the same mountain. Reactions use a composite primary key for one helpful vote and one bookmark per account and report.
+
 ## Constraints and indexes
 
 - Use typed non-null foreign keys on required relationships, unique slug and source-system/source-ID keys, unique position within ordered collections, and unique key pairs for wishlist, vote, bookmarks and participants. Merge records transactionally, remap dependent relationships and preserve aliases, slugs and review history. Constrain legal state values and require checkable invariants on coordinates, dates, dimensions and nonnegative counts.

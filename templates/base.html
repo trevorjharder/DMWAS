@@ -115,6 +115,7 @@
         <a href="{{ url_for('backcountry_personal.export') }}">Export Backcountry data</a>
         {% endif %}
         {% if moderation.contributor %}
+        {% if reports_enabled %}<a href="{{ url_for('reports.library') }}">Trip reports</a>{% endif %}
         <a href="{{ url_for('moderation.mine') }}">My contributions{% if moderation.unread %} · New feedback{% endif %}</a>
         {% if moderation.reviewer %}<a href="{{ url_for('moderation.queue') }}">Review queue</a>{% endif %}
         {% endif %}

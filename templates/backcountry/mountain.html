@@ -23,6 +23,20 @@
   {% endif %}
   <p>Map presence does not grant access. Verify current conditions and restrictions before travelling.</p>
   {% if mountain.attribution %}<p class="bc-muted">Source credit: {{ mountain.attribution }}</p>{% endif %}
+  {% if reports_enabled %}
+  <section class="bc-card">
+    <h2>Trip reports ({{ report_count }})</h2>
+    {% if moderation.contributor %}
+    {% for entry in trip_entries %}
+      <p><a href="{{ url_for('reports.detail', key=entry.report_id) }}">{{ entry.title }}</a> · {{ entry.start }}</p>
+    {% endfor %}
+    <div class="bc-actions">
+      {% if report_count %}<a class="bc-secondary" href="{{ url_for('reports.library', peak=mountain.id) }}">All reports for this peak</a>{% endif %}
+      <a class="bc-button" href="{{ url_for('reports.new', peak=mountain.slug) }}">Write a trip report</a>
+    </div>
+    {% else %}<p>Trip report details are available to active adult members.</p>{% endif %}
+  </section>
+  {% endif %}
   {% if moderation.contributor %}
   <nav class="bc-actions" aria-label="Mountain contributions">
     <a class="bc-button" href="{{ url_for('moderation.propose', slug=mountain.slug) }}">Suggest a correction</a>

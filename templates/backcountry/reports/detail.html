@@ -1,0 +1,40 @@
+{% extends "backcountry/reports/layout.html" %}
+{% macro inputs(action, parent=none) %}
+{{ csrf() }}<input type="hidden" name="edition" value="{{ edition.id }}"><input type="hidden" name="action" value="{{ action }}">
+{% if parent %}<input type="hidden" name="parent" value="{{ parent }}">{% endif %}
+{% endmacro %}
+{% macro message(label, action, parent=none) %}
+<details><summary>{{ label }}</summary><form class="bc-form" method="post" action="{{ url_for('.interact', key=edition.report_id) }}">
+{{ inputs(action,parent) }}<label>{{ label }}<textarea required name="text" maxlength="2000"></textarea></label><button class="bc-secondary">Send for review</button></form></details>
+{% endmacro %}
+{% block journal %}
+{% set owner = edition.report.author_id == current_user.id %}
+{% include "backcountry/reports/_story.html" %}
+{% for photo in photos %}
+<figure class="trip-photo"><img loading="lazy" src="{{ url_for('.photo', part_id=photo.submission_id) }}" alt="{{ bodies[photo.submission_id] }}"><figcaption>{{ bodies[photo.submission_id] }} · {{ photo.credit }}</figcaption>
+{{ message('Report this photo','trip_flag',photo.submission_id) }}</figure>
+{% endfor %}
+<section class="bc-card"><h2>Member assessments</h2>
+<p>Approved reports sharing at least one peak on this trip. Each rating reflects one contributor’s experience.</p>
+{% for name,stat in stats.items() %}
+<details><summary>{{ scales[name][0] }} · {{ stat[1] }} ratings · Latest trip {{ stat[2] }}</summary>
+{% for label in scales[name][1:] %}<p>{{ loop.index }} · {{ label }} <meter min="0" max="{{ stat[1] }}" value="{{ stat[0][loop.index] }}"></meter> {{ stat[0][loop.index] }}</p>{% endfor %}</details>
+{% else %}<p>No assessments yet.</p>{% endfor %}</section>
+<div class="bc-actions">
+{% for action,label in [('bookmark','Bookmark'),('helpful','Helpful')] if not (owner and action=='helpful') %}
+<form method="post" action="{{ url_for('.interact', key=edition.report_id) }}">{{ inputs(action) }}
+<button class="bc-secondary" name="remove" value="{{ 'yes' if action in mine else 'no' }}">{{ 'Remove ' if action in mine }}{{ label }}</button></form>
+{% endfor %}<span>{{ votes }} helpful votes</span>
+</div>
+{{ message('Report a concern','trip_flag') }}
+<section><h2>Discussion</h2>
+{% for comment in comments if not comment.parent_id %}
+<article class="bc-card"><p>{{ bodies[comment.submission_id] }}</p>
+{{ message('Report comment','trip_flag',comment.submission_id) }}
+{% for reply in comments if reply.parent_id == comment.submission_id %}
+<blockquote>Author · {{ bodies[reply.submission_id] }}</blockquote>{{ message('Report reply','trip_flag',reply.submission_id) }}
+{% endfor %}
+{% if owner %}{{ message('Reply as author','comment',comment.submission_id) }}{% endif %}</article>
+{% else %}<p>No approved comments yet.</p>{% endfor %}
+{{ message('Add a comment or question','comment') }}</section>
+{% endblock %}

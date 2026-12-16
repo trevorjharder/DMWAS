@@ -1,0 +1,18 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% macro options(values, selected='', prompt='Choose…') %}
+<option value="">{{ prompt }}</option>
+{% for value in values %}<option value="{{ value }}" {% if selected == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+{% endmacro %}
+{% block content %}
+<div class="bc-shell trip-shell">
+  <nav class="bc-actions" aria-label="Trip reports">
+    <a href="{{ url_for('.library') }}">Trip reports</a>
+    <a href="{{ url_for('.mine') }}">My reports</a>
+    <a href="{{ url_for('.library', saved=1) }}">Bookmarks</a>
+    {% if request.endpoint not in ['reports.edit','reports.new'] %}<a class="bc-button" href="{{ url_for('.new') }}">Write a trip report</a>{% endif %}
+  </nav>
+  <header class="bc-header"><p>Backcountry · Member journal</p><h1>{{ title }}</h1></header>
+  {% block journal %}{% endblock %}
+</div>
+{% endblock %}

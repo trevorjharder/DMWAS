@@ -8,6 +8,43 @@
   color: var(--bc-ink);
 }
 
+.trip-shell {
+  max-width: 55rem;
+  overflow-wrap: anywhere;
+}
+.trip-shell summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: .7rem 0;
+}
+.trip-shell .bc-card { margin: .4rem 0 1rem; }
+.trip-peak, .trip-save, .trip-stops li {
+  display: flex;
+  align-items: end;
+  gap: .7rem;
+  flex-wrap: wrap;
+  padding: .8rem 0;
+  border-top: 1px solid var(--bc-line);
+}
+.trip-peak label { flex: 1 1 10rem; min-width: 0; }
+.trip-save {
+  position: sticky;
+  bottom: 0;
+  background: white;
+  align-items: center;
+  padding: .9rem;
+  box-shadow: 0 -4px 18px #19382d12;
+}
+.trip-save span { flex: 1 1 9rem; }
+.trip-stops { padding: 0; }
+.trip-stops li { justify-content: space-between; }
+.trip-notes div { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.trip-notes dt { font-weight: bold; flex: 0 1 12rem; }
+.trip-notes dd { margin: 0; flex: 1 1 15rem; }
+.trip-photo { margin: 1rem 0; }
+.trip-photo img { max-width: 100%; max-height: 70vh; border-radius: .6rem; }
+.trip-shell [hidden] { display: none; }
+
 .bc-review {
   max-width: 52rem;
   overflow-wrap: anywhere;

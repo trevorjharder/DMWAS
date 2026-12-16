@@ -1,5 +1,7 @@
 # Backcountry Hub risk register
 
+Phase 04 uses a private S3-compatible bucket on deployed services. Before hosted photo acceptance, verify access isolation, object retention and deletion, orphan handling after interrupted writes, restoration with the database and permission to share images. Removing embedded metadata does not remove identifiable people or visible location clues. Review each image and credit independently. Production remains subject to the Society’s governance decisions.
+
 The initial risks reflect Phase 00 discovery. Role names identify proposed owners for confirmation by the Society.
 
 Phase 03 adds immediate suppression and separate geographic audiences. Earlier application versions do not enforce those rules. Keep geography disabled during any rollback to an older version until restrictions are independently verified. Reviewers must avoid putting confidential details into feedback or approved text. Free-text revision and audit retention, contributor terms and sensitive-location protocols remain open before real contributions. Use synthetic data for MAIN acceptance.

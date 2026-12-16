@@ -1,0 +1,30 @@
+{% extends "backcountry/reports/layout.html" %}
+{% block journal %}
+{% set f = request.args %}
+<details class="bc-card" {% if f %}open{% endif %}><summary>Filter reports</summary>
+  <form class="bc-form">
+    <div class="bc-field-grid">
+      <label>Peak<select name="peak"><option value="">All peaks</option>{% for m in mountains %}<option value="{{ m.id }}" {% if f.peak|default('') == m.id|string %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select></label>
+      <label>Route<input type="search" name="route" maxlength="160" value="{{ f.route }}"></label>
+      <label>Season<select name="season">{{ options(seasons, f.season, 'All seasons') }}</select></label>
+      <label>Trip type<select name="trip_type">{{ options(types, f.trip_type, 'All types') }}</select></label>
+      <label>Outcome<select name="outcome">{{ options(outcomes, f.outcome, 'All outcomes') }}</select></label>
+      <label>From<input type="date" max="{{ today }}" name="from" value="{{ f.get('from','') }}"></label>
+      <label>Through<input type="date" max="{{ today }}" name="to" value="{{ f.to }}"></label>
+      <label>Difficulty<select name="dimension"><option value="">Any dimension</option>{% for key,scale in scales.items() %}<option value="{{ key }}" {% if f.dimension==key %}selected{% endif %}>{{ scale[0] }}</option>{% endfor %}</select></label>
+      <label>Score<select name="score">{{ options(['1','2','3','4','5'], f.score, 'Any score') }}</select></label>
+    </div>
+    <label class="bc-check"><input name="saved" value="1" type="checkbox" {% if f.saved %}checked{% endif %}>Bookmarked only</label>
+    <div class="bc-actions"><button class="bc-button">Apply filters</button><a class="bc-secondary" href="{{ url_for('.library') }}">Clear filters</a></div>
+  </form>
+</details>
+<ul class="bc-review-list">
+  {% for entry in rows %}<li><div>
+    <span class="bc-muted">{{ entry.start }} · {{ entry.trip_type }}</span>
+    <h2><a href="{{ url_for('.detail', key=entry.report_id) }}">{{ entry.title }}</a></h2>
+    {% for peak in entry.peaks %}<span>{{ peak.destination.name }} · {{ peak.outcome }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+  </div></li>
+  {% else %}<li>No approved reports match this view.</li>{% endfor %}
+</ul>
+<nav class="bc-actions">{% if number>1 %}<a href="?{{ dict(f, page=number-1)|urlencode }}">Previous</a>{% endif %}{% if more %}<a href="?{{ dict(f, page=number+1)|urlencode }}">Next</a>{% endif %}</nav>
+{% endblock %}

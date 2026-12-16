@@ -91,6 +91,14 @@ On a temporary loopback PostgreSQL 18 cluster with SSL, upgrade to `f2bca9921e45
 
 Local Edge checks used separate synthetic contributor, reviewer and anonymous sessions. At 390 px the contributor submitted by keyboard and viewed the result. At 1440 px the reviewer claimed the item, then approved at 390 px. The contributor received feedback. The public profile contained the approved text and omitted the private source. After immediate suppression the same public URL returned 404. The checked forms and queue had no horizontal page overflow. Screen-reader acceptance, MAIN deployment, restore rehearsal and owner sign-off remain pending.
 
+## Phase 04 verification
+
+The [report tests](../tests/test_backcountry_reports.py) use synthetic accounts, isolated SQLite and a temporary private photo directory. Run the Phase 03 command with `tests/test_backcountry_reports.py` as the target. Check draft version conflicts, two different summit outcomes in one report, successful and unsuccessful trips, both peak profiles, public counts, access after expiry, duplicate ascent confirmation, helpful votes, discussion, independent image approval, invalid uploads, metadata removal and hiding a secondary peak.
+
+Local Edge at 390 px started a report from a peak, autosaved it, reloaded it and submitted it. An independent reviewer approved it at 1440 px. The published partial trip opened at both widths without page overflow. The first run exposed a form button shadowing the autosave address. The repeat passed with an explicit form action lookup.
+
+On disposable PostgreSQL 18 with SSL, the original date constraint used a reserved word. The corrected migration upgraded from `13bcda031f06` to `24bcda041f07` and passed the schema check. Concurrent claims and approvals each returned one success and one conflict. The rating filter found the published trip. Downgrade preserved the prior ascent and re-upgrade passed the schema check. The temporary cluster was removed. Hosted object storage, MAIN and owner acceptance still need verification.
+
 ## Functional and negative scenarios
 
 | Phase | Automated coverage | Manual or integration acceptance |

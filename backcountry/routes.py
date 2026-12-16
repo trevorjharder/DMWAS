@@ -12,6 +12,7 @@ from .geography import BOUNDARY_VERSION, REGION_SLUG, district_boundary, parse_c
 from .intake import ISLAND_PEAKS_SOURCE, MAX_UPLOAD_BYTES, commit_import, plan_rows, preview_upload
 from .models import BackcountryRegion, Destination, DestinationAudit, DestinationName, DestinationSource, ImportBatch
 from .moderation import FIELDS, Restriction, detach_publication, visible_destination
+from .reports import profile_context
 from .personal import STATUSES, activity_filter, can_log, lock_destinations, merge_personal_records, personal_states
 
 bp = Blueprint("backcountry", __name__)
@@ -168,7 +169,7 @@ def mountain(slug):
     region = db.session.get(BackcountryRegion, REGION_SLUG)
     state = personal_states(g.current_user.id, [entry.id])[entry.id] if can_log(g.current_user) else None
     return render_template("backcountry/mountain.html", title=entry.name, mountain=entry,
-                           aliases=public_aliases(entry.id), region=region, state=state)
+                           aliases=public_aliases(entry.id), region=region, state=state, **profile_context(entry))
 
 
 @bp.get("/api/backcountry/mountains")

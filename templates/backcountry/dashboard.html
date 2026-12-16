@@ -8,6 +8,10 @@
     {% if geography_enabled %}<a class="bc-button" href="{{ url_for('backcountry.explore') }}">Explore mountains</a>{% endif %}
     <a class="bc-secondary" href="{{ url_for('.wishlist') }}">My wishlist</a>
     <a class="bc-secondary" href="{{ url_for('.export') }}">Export my data</a>
+    {% if reports_enabled and moderation.contributor %}
+    <a class="bc-secondary" href="{{ url_for('reports.mine') }}">My trip reports</a>
+    <a class="bc-button" href="{{ url_for('reports.new') }}">Write a trip report</a>
+    {% endif %}
   </nav>
   <dl class="bc-facts bc-personal-totals">
     <div><dt>Unique peaks</dt><dd id="unique-peaks">{{ unique }}</dd></div>
@@ -34,6 +38,9 @@
         <p>{{ dates(ascent) }}</p>
         {% if ascent.report_later %}<p>Trip report reminder</p>{% endif %}
         <a href="{{ url_for('.edit_ascent', ascent_id=ascent.id) }}">Edit ascent</a>
+        {% if reports_enabled and moderation.contributor and mountains.get(ascent.destination_id) %}
+        <a href="{{ url_for('reports.new', ascent=ascent.id) }}">Write a report</a>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>

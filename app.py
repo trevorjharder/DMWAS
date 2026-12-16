@@ -44,6 +44,8 @@ from backcountry.moderation_routes import bp as moderation_blueprint
 from backcountry.personal import delete_personal_records
 from backcountry.personal_routes import EXPORT_ENDPOINT, bp as backcountry_personal_blueprint
 from backcountry.routes import bp as backcountry_blueprint
+from backcountry.reports import detach_reports, enabled as reports_enabled
+from backcountry.report_routes import bp as report_blueprint
 from activity_models import anonymize_activity_member
 from extensions import db
 from messaging_models import MessagePair
@@ -655,6 +657,10 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         BACKCOUNTRY_GEOGRAPHIC_ENABLED=_environment_flag("BACKCOUNTRY_GEOGRAPHIC_ENABLED", False),
         BACKCOUNTRY_PERSONAL_ENABLED=_environment_flag("BACKCOUNTRY_PERSONAL_ENABLED", False),
         BACKCOUNTRY_MODERATION_ENABLED=_environment_flag("BACKCOUNTRY_MODERATION_ENABLED", False),
+        BACKCOUNTRY_REPORTS_ENABLED=_environment_flag("BACKCOUNTRY_REPORTS_ENABLED", False),
+        BACKCOUNTRY_PHOTO_LOCAL_DIR=None if _is_deployed_environment() else os.path.join(app.instance_path, "trip-images"),
+        BACKCOUNTRY_PHOTO_LIMIT=10,
+        BACKCOUNTRY_PHOTO_BYTES=15 * 1024 * 1024,
         MAX_CONTENT_LENGTH=4 * 1024 * 1024,
         DIRECTORY_REQUESTS_PER_MINUTE=60,
         COMMUNITY_MESSAGING_ENABLED=_environment_flag(
@@ -695,6 +701,8 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
 
     @app.before_request
     def protect_post_requests() -> None:
+        if request.blueprint == "reports" and not reports_enabled():
+            abort(404)
         if request.blueprint == "moderation" and not (
             app.config["BACKCOUNTRY_GEOGRAPHIC_ENABLED"] and app.config["BACKCOUNTRY_MODERATION_ENABLED"]
         ):
@@ -707,6 +715,9 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
             return
         if request.blueprint in {"backcountry_personal", "moderation"}:
             request.max_content_length = 24 * 1024
+        if request.blueprint == "reports":
+            request.max_content_length = (app.config["BACKCOUNTRY_PHOTO_BYTES"] + 65536
+                                          if request.endpoint == "reports.upload" else 192 * 1024)
         if request.blueprint == "messaging":
             request.max_content_length = 24 * 1024
         expected_token = session.get("csrf_token")
@@ -774,6 +785,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         return {
             "current_user": current_user,
             "moderation": moderation_navigation(current_user),
+            "reports_enabled": reports_enabled(),
             "can_access_resources": has_capability(current_user, Capability.ACCOUNT_ACCESS),
             "can_manage_profile": not session.get("backcountry_export_only") and has_capability(
                 current_user, Capability.PROFILE_MANAGEMENT
@@ -809,7 +821,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         if (request.blueprint in {"activities", "registrations", "messaging", "backcountry",
-                                 "backcountry_personal", "moderation"}
+                                 "backcountry_personal", "moderation", "reports"}
                 or request.path.startswith(("/member", "/api/community", "/admin/community"))):
             response.headers["Cache-Control"] = "private, no-store"
             response.vary.add("Cookie")
@@ -1842,6 +1854,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
         forget_network_member(member.id)
         delete_personal_records(member.id)
         detach_member(member.id)
+        detach_reports(member.id)
         MembershipDetails.query.filter_by(user_id=member.id).delete(
             synchronize_session=False
         )
@@ -2134,6 +2147,7 @@ def create_app(test_config: dict[str, object] | None = None) -> Flask:
 
     app.register_blueprint(backcountry_blueprint)
     app.register_blueprint(moderation_blueprint)
+    app.register_blueprint(report_blueprint)
     app.register_blueprint(backcountry_personal_blueprint)
     app.cli.add_command(publish_island_peaks)
     register_activities(app, User=User, CommunityProfile=CommunityProfile, MembershipDetails=MembershipDetails,

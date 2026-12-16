@@ -10,6 +10,14 @@
 <p class="bc-error">The catalogue changed after submission. Request a new revision before approval.</p>
 {% endif %}
 {% endif %}
+{% if edition %}
+  {% include "backcountry/reports/_story.html" %}
+  {% if item.kind == 'photo' and item.state not in ['withdrawn','archived','suspended'] %}
+    <figure class="trip-photo"><img src="{{ url_for('reports.photo', part_id=item.id) }}" alt="{{ revisions[0].body }}"><figcaption>{{ revisions[0].body }} · {{ part.credit }}</figcaption></figure>
+  {% endif %}
+  {% if part and part.parent_id %}<p>Related submission <a href="{{ url_for('.review', item_id=part.parent_id) }}">#{{ part.parent_id }}</a></p>{% endif %}
+  {% if item.kind != 'trip' %}<p><a href="{{ url_for('.review', item_id=edition.report.submission_id) }}">Review the report</a></p>{% endif %}
+{% endif %}
 {{ previous(revisions) }}
 {% if item.state in ('pending', 'under_review') %}
 <section class="bc-card">
@@ -28,17 +36,21 @@
 <form method="post" class="bc-card bc-form">
   {{ version(item) }}<input type="hidden" name="destination_version" value="{{ item.destination.version }}">
   <h2>Review decision</h2>
-  <p>Check source, privacy, sensitive locations and access claims. Approval publishes the proposed text without its source. It does not verify safety or grant access.</p>
+  <p>Check source, privacy, sensitive locations and access claims. Approval covers only this submission. It does not verify safety or grant access.</p>
   <label>Feedback to contributor (required for decisions)<textarea rows="3" name="feedback" maxlength="1500"></textarea></label>
   <label>Internal reviewer note<textarea rows="3" name="internal" maxlength="2000"></textarea></label>
   <div class="bc-actions">
     {% if item.kind in fields %}
       {% if item.destination.version == revisions[0].destination_version %}<button class="bc-button" name="action" value="approve">Approve and publish</button>{% endif %}
+    {% elif item.kind in ('trip', 'photo', 'comment') %}
+      <button class="bc-button" name="action" value="approve">Approve {{ kinds[item.kind]|lower }}</button>
+    {% elif item.kind == 'trip_flag' %}
+      <button class="bc-button" name="action" value="resolve">Resolve concern</button>
     {% else %}
       <button class="bc-button" name="action" value="resolve">Resolve concern</button>
       <button class="bc-secondary" name="action" value="suppress">Hide mountain and resolve</button>
     {% endif %}
-    <button class="bc-secondary" name="action" value="request_changes">Request changes</button>
+    {% if item.kind in fields or item.kind in flags or item.kind == 'trip' %}<button class="bc-secondary" name="action" value="request_changes">Request changes</button>{% endif %}
     <button class="bc-secondary" name="action" value="reject">Reject</button>
     <button class="bc-secondary" name="action" value="note">Save internal note only</button>
     <button class="bc-secondary" name="action" value="release">Release claim</button>
@@ -48,7 +60,7 @@
 {% if item.published_number or item.state in ('withdrawn','rejected','suspended') %}
 <form method="post" class="bc-form bc-card">{{ version(item) }}
   <label>Internal reason<textarea name="internal" maxlength="2000" required></textarea></label>
-  {% if item.published_number %}<button class="bc-secondary" name="action" value="suspend">Immediately remove published text</button>
+  {% if item.published_number %}<button class="bc-secondary" name="action" value="suspend">Immediately remove published content</button>
   {% else %}<button class="bc-secondary" name="action" value="archive">Archive review</button>{% endif %}
 </form>
 {% endif %}

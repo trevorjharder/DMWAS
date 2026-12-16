@@ -39,6 +39,14 @@ Reviewers claim an item before a decision. They can release it, leave internal n
 
 The [visibility policy](../backcountry/moderation.py) filters catalogue rows before limits, search, bounding-box calculations, shared histories and export lookups. Public and active-member audiences are supported. Restricted locations are withheld entirely until a safe generalization policy is approved. Confidential cases are limited to administrators. Keep locations that must not be collected out of the catalogue. Emergency suppression overrides the audience until explicit restoration. The moderation flag controls actions and navigation. It never bypasses existing restrictions.
 
+## Phase 04 implementation
+
+Active adult members can start from a mountain, journal, dashboard or their own ascent. A route name is free text until Phase 05. A private draft uses version checks for autosave. Submission creates a stable snapshot. Only an explicit confirmation for a dated summit adds a private ascent, with same-day duplicate checks. Rating distributions show sample counts and the most recent trip date for overlapping peaks. Only approved counts appear publicly.
+
+Photos, comments and author replies require their own moderator decisions. A replacement edition does not inherit another edition's attachments or comments. The application rechecks all linked mountains on report, component and photo access. Bookmarks and helpful votes follow the report. A moderator can open a flagged submission and suspend the underlying material.
+
+Pillow runs in a short-lived process with a 20-second timeout and Linux resource caps. Uploads are limited to one still photo per request, 15 MiB, 40 megapixels and ten per version. Only the normalized JPEG up to 2400 px is stored. The S3 SDK uses private service credentials and the application proxies reads. No original file, client filename or public object link is retained. The account quota reserves room for a 6 MiB derivative within 250 MiB. Review object reconciliation and retention before launch.
+
 ## Proposed authorization matrix
 
 Capabilities from `permissions.py` remain the source of membership status. Evaluate destination, content revision, geographic visibility and ownership on every access. A delegated role is a limited grant, independent of administrative access elsewhere.

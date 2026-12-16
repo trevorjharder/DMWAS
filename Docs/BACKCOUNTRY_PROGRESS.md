@@ -7,8 +7,8 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 | 1 Discovery and personal recreation | 00 Audit | Closed for Phase 01 kickoff | Seven documents drafted and local baseline run. Source files, crosswalk and initial boundary checked. Railway aliases, same-environment database and MAIN PostGIS absence verified. Dataset reuse, naming and boundary handling remain open. Review technical plan and governance gates. |
 | 1 | 01 Geographic foundation | Deployed to MAIN. Public catalogue verified. | All 157 island peak coordinates matched the approved snapshot. See the Phase 02 deployment checks below. |
 | 1 | 02 Peak bagging | Accepted on December 15, 2026. | The owner confirmed signed-in testing and authorized Phase 03 after the MAIN checks below. |
-| 2 Community knowledge | 03 Moderation foundation | Implemented locally. MAIN and owner acceptance pending. | All 210 tests passed. PostgreSQL conflict and migration checks and local Edge workflows passed. |
-| 2 | 04 Trip reports | Not started | Multi-peak and unsuccessful trips, independent attachment approval and approved profile links. |
+| 2 Community knowledge | 03 Moderation foundation | Accepted December 15, 2026. | MAIN and GitHub main matched `819df48`. CI passed. Read-only inspection confirmed schema `13bcda031f06`. The owner authorized Phase 04. |
+| 2 | 04 Trip reports | Implemented locally. MAIN and owner acceptance pending. | Multi-peak reports, unsuccessful outcomes, independent photo and discussion review, profile links and private drafts tested. |
 | 2 | 05 GPS library | Not started | Safe parsing, missing-data semantics, disconnected segments, protected downloads and planned styling. |
 | 2 | 06 Conditions/advisories | Not started | Risk-appropriate review, dates, public advisories and redaction. |
 | 3 Backcountry planning | 07 Personal planner | Not started | Separate totals, geometry gaps, authorized exports and private plan access. |
@@ -26,6 +26,14 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 - On November 30, 2026 the owner confirmed Testing is MAIN and Production is MAIN-MAIN. The Testing web service references its Postgres service. A read-only check identified PostgreSQL 18.6, Alembic head `c09f6a7b8c9d`, and no available or installed PostGIS. Email recipient isolation and recovery remain unverified. [Deployment evidence](BACKCOUNTRY_DEPLOYMENT.md#main-database-verification)
 - Phase 00 involved documentation and read-only inspection, including isolated local tests. No dataset import, feature changes, migrations, dependency installation, provisioning, production data access, push or deployment occurred. [Risk register](BACKCOUNTRY_RISK_REGISTER.md)
 - The owner authorized Phase 01. Dataset reuse and recovery remain release dependencies.
+
+## Phase 04 record
+
+Local implementation and [verification](BACKCOUNTRY_TEST_PLAN.md#phase-04-verification) covered 214 passing tests across runs. One process had loaded the old date column before the migration fix. Its failing upgrade check passed in a fresh process. The four report tests passed again after the peak and outcome filter fix. PostgreSQL migration and concurrency checks and Edge desktop and mobile workflows passed. Testing is still on Phase 03 and its private photo settings are incomplete. No hosted changes were made. Follow the [rollout checklist](BACKCOUNTRY_DEPLOYMENT.md#phase-04-rollout) before acceptance.
+
+### Original plan
+
+Start from `819df48`. Reuse the Phase 03 queue for reports, photos, discussions and concerns. Build private autosaved drafts and reviewed trip versions, individual peak outcomes, member search, rating distributions, explicit personal ascent confirmation and revocable photo access. Check every linked peak before displaying a report or derivative. Test membership, review conflicts, independent photo decisions, browser entry points, regressions and migrations before Testing acceptance. Route records and GPS processing belong to Phase 05.
 
 ## Phase 03 record
 

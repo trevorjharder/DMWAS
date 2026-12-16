@@ -1,0 +1,19 @@
+{% extends "backcountry/reports/layout.html" %}
+{% block journal %}
+<ul class="bc-review-list">
+{% for report in rows %}
+  <li><div>
+  {% if report.submission_id and report.submission_id not in permitted %}Report unavailable
+  {% else %}
+    <span>{{ report.updated_at.strftime('%d %b %Y') }} · {{ 'Private draft' if report.draft else report.submission.state|replace('_',' ')|capitalize }}</span>
+    {% if report.draft %}
+    <h2><a href="{{ url_for('.edit', key=report.id) }}">{{ report.draft.title or 'Untitled draft' }}</a></h2>
+    <form method="post" action="{{ url_for('.discard', key=report.id) }}">{{ csrf() }}<input type="hidden" name="version" value="{{ report.version }}"><button class="bc-text-button">Discard draft</button></form>
+    {% endif %}
+    {% if report.submission_id %}<h2><a href="{{ url_for('.manage', key=report.id) }}">{{ titles[report.id] }}</a></h2>{% endif %}
+  {% endif %}
+  </div></li>
+{% else %}<li>You haven’t started a report yet. Choose a peak or start from your ascent log.</li>{% endfor %}
+</ul>
+<nav class="bc-actions">{% if number>1 %}<a href="?page={{ number-1 }}">Previous</a>{% endif %}{% if more %}<a href="?page={{ number+1 }}">Next</a>{% endif %}</nav>
+{% endblock %}

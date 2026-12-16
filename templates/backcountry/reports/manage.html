@@ -1,0 +1,35 @@
+{% extends "backcountry/reports/layout.html" %}
+{% block journal %}
+<p><strong>Revision {{ edition.number }} · {{ report.submission.state|replace('_',' ')|capitalize }}</strong></p>
+<div class="bc-actions">
+  <a class="bc-secondary" href="{{ url_for('moderation.contribution', item_id=report.submission_id) }}">Feedback and withdrawal</a>
+  {% if report.submission.state in ['approved','changes_requested','rejected'] %}<a class="bc-secondary" href="{{ url_for('.edit', key=report.id) }}">{{ 'Continue draft' if report.draft else 'Revise report' }}</a>{% endif %}
+  {% if report.submission.published_number %}<a class="bc-button" href="{{ url_for('.detail', key=report.id) }}">Read published version</a>{% endif %}
+</div>
+{% if confirmable %}
+<form method="post" class="bc-card bc-form" action="{{ url_for('.ascents', key=report.id) }}">
+  {{ csrf() }}<input type="hidden" name="edition" value="{{ edition.id }}">
+  <h2>Confirm your ascents</h2><p>Choose only peaks you summited. Existing ascents on the same date are skipped.</p>
+  {% for peak in confirmable %}<label class="bc-check"><input type="checkbox" name="summit" value="{{ peak.destination_id }}">{{ peak.destination.name }} · {{ peak.day }}</label>{% endfor %}
+  <button class="bc-secondary">Add selected peaks to my private log</button>
+</form>
+{% endif %}
+<section class="bc-card"><h2>Photographs</h2>
+{% for photo in photos %}
+<p><a href="{{ url_for('moderation.contribution', item_id=photo.submission_id) }}">Photo {{ loop.index }} · {{ photo.submission.state|replace('_',' ') }}</a> · {{ photo.credit }}</p>
+{% endfor %}
+{% if report.submission.state in ['pending','under_review','approved'] %}
+{% if not can_upload %}<p>Private photo storage hasn’t been configured on this service.</p>
+{% elif photos|length < config.BACKCOUNTRY_PHOTO_LIMIT %}
+<p>Each photograph is reviewed separately and belongs to this version. Upload one JPEG, PNG or WebP at a time, up to {{ config.BACKCOUNTRY_PHOTO_BYTES // 1048576 }} MB each and {{ config.BACKCOUNTRY_PHOTO_LIMIT }} photos per version.</p>
+<form class="bc-form" method="post" action="{{ url_for('.upload', key=report.id) }}" enctype="multipart/form-data">
+  {{ csrf() }}<input type="hidden" name="edition" value="{{ edition.id }}">
+  <label>Photograph<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+  <label>Caption and description<input name="caption" maxlength="500" required></label>
+  <label>Photo credit<input name="credit" maxlength="120" required></label>
+  <label class="bc-check"><input type="checkbox" name="rights" value="yes" required>I have permission to share this photograph and credit.</label>
+  <button class="bc-button">Submit photo for review</button>
+</form>{% endif %}{% endif %}
+</section>
+{% include "backcountry/reports/_story.html" %}
+{% endblock %}

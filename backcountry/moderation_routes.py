@@ -14,6 +14,7 @@ from .moderation import (
     Revision, Submission, administrator, detach_publication, eligible, record, review_kinds, roles_for,
 )
 from .routes import PAGE_SIZE, page_number, public_mountains
+from .reports import TRIPS, available_submissions, review_context
 
 
 bp = Blueprint("moderation", __name__, url_prefix="/member/backcountry")
@@ -113,11 +114,11 @@ def review_query():
                                                    Restriction.audience == "confidential"))
         else:
             query = query.where(Submission.destination_id.in_(visible_ids()))
-    return query
+    return available_submissions(query)
 
 
 def owned_query():
-    return db.select(Submission).where(Submission.author_id == g.current_user.id)
+    return available_submissions(db.select(Submission).where(Submission.author_id == g.current_user.id))
 
 
 def fetch(query, item_id):
@@ -195,7 +196,7 @@ def contribution(item_id):
     item = fetch(owned_query(), item_id)
     visible = can_view(item)
     if request.method == "GET":
-        return page("contribution", KINDS[item.kind], visible=visible, **history(item))
+        return page("contribution", KINDS[item.kind], visible=visible, **history(item), **review_context(item))
     action = request.form.get("action")
     if action == "acknowledge":
         item.unread = False
@@ -207,6 +208,8 @@ def contribution(item_id):
         item.state, item.assignee_id = "withdrawn", None
         record("withdrawn", item=item)
     elif action in ("draft", "submit"):
+        if item.kind in TRIPS:
+            abort(400)
         if not visible:
             abort(404)
         if item.state not in EDITABLE or (item.kind in FLAGS and item.state != "changes_requested"):
@@ -221,6 +224,9 @@ def contribution(item_id):
 
 
 def unpublish(item):
+    if item.kind in TRIPS:
+        item.published_number = None
+        return
     lock_region()
     mountain = item.destination
     # Never resurrect an older version or erase an independent editor's change.
@@ -241,14 +247,17 @@ def queue():
     elif view == "assigned":
         query = query.where(Submission.assignee_id == g.current_user.id, Submission.state == "under_review")
     elif view == "concerns":
-        query = query.where(Submission.kind.in_(FLAGS), Submission.state.in_(OPEN))
+        query = query.where(Submission.kind.in_((*FLAGS, "trip_flag")), Submission.state.in_(OPEN))
     elif view != "all":
         abort(400)
-    query = query.order_by(Submission.kind.in_(FLAGS).desc(), Submission.updated_at, Submission.id)
+    query = query.order_by(Submission.kind.in_((*FLAGS, "trip_flag")).desc(), Submission.updated_at, Submission.id)
     return page("list", "Review queue", view=view, reviewing=True, **paginate(query))
 
 
 def approve(item, revision):
+    if item.kind in ("trip", "photo", "comment"):
+        item.state, item.published_number = "approved", item.number
+        return
     if item.kind not in FIELDS:
         abort(400)
     if not can_view(item) or item.destination.version != revision.destination_version:
@@ -284,7 +293,7 @@ def change_visibility(mountain, audience, suppressed, reason, action):
 def review(item_id):
     item = fetch(review_query(), item_id)
     if request.method == "GET":
-        return page("review", KINDS[item.kind], **history(item, reviewer=True))
+        return page("review", KINDS[item.kind], **history(item, reviewer=True), **review_context(item))
     action = request.form.get("action")
     actor = g.current_user.id
     feedback = None
@@ -316,7 +325,7 @@ def review(item_id):
         note = required("internal", 2000)
         unpublish(item)
         item.state, item.assignee_id = "suspended", None
-        feedback = "The published text has been removed pending review."
+        feedback = "The published content has been removed pending review."
     elif action == "archive":
         if item.state not in ("withdrawn", "suspended", "rejected") or item.published_number:
             abort(409)
@@ -333,10 +342,12 @@ def review(item_id):
             feedback = required("feedback", 1500)
             if action == "approve":
                 approve(item, db.session.get(Revision, (item.id, item.number)))
-            elif action == "request_changes":
+            elif action == "request_changes" and item.kind not in ("photo", "comment", "trip_flag"):
                 item.state = "changes_requested"
             elif action == "reject":
                 item.state = "rejected"
+            elif action == "resolve" and item.kind == "trip_flag":
+                item.state = "archived"
             elif action in ("resolve", "suppress") and item.kind in FLAGS:
                 if action == "suppress":
                     check_version(item.destination, "destination_version")

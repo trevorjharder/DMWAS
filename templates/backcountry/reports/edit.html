@@ -1,0 +1,69 @@
+{% extends "backcountry/reports/layout.html" %}
+{% macro peak(row) %}
+<div class="trip-peak">
+  <label>Mountain<select name="mountain">
+    <option value="">Choose a peak</option>
+    {% for m in mountains %}<option value="{{ m.id }}" {% if m.id == row.mountain %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+  </select></label>
+  <label>Outcome<select name="outcome">{{ options(outcomes, row.outcome) }}</select></label>
+  <label>Peak date<input type="date" name="day" value="{{ row.day }}" max="{{ today }}"></label>
+  <button type="button" data-remove-peak class="bc-secondary">Remove</button>
+</div>
+{% endmacro %}
+{% block journal %}
+<p>Include the peaks you turned back from. Leave uncertain dates blank. Only you can see your draft.</p>
+<form method="post" action="{{ url_for('.edit', key=key) }}" class="bc-form" id="trip-editor">
+  {{ csrf() }}<input type="hidden" name="version" value="{{ version }}">
+  <section class="bc-card bc-form">
+    <h2>Trip details</h2>
+    <label>Title<input name="title" value="{{ data.get('title','') }}" maxlength="160" required></label>
+    <div class="bc-field-grid">
+      <label>Start date<input type="date" name="start" value="{{ data.get('start','') }}" max="{{ today }}" required></label>
+      <label>End date<input type="date" name="end" value="{{ data.get('end','') }}" max="{{ today }}"></label>
+      <label>Trip type<select name="trip_type" required>{{ options(types, data.trip_type) }}</select></label>
+    </div>
+    <div id="trip-peaks">{% for row in data.peaks or [{}] %}{{ peak(row) }}{% endfor %}</div>
+    <button type="button" class="bc-secondary" id="add-peak">Add another peak</button>
+    <template id="peak-row">{{ peak({}) }}</template>
+    <label>Route or approach<input name="route" value="{{ data.get('route','') }}" maxlength="160"></label>
+    <div class="bc-field-grid">
+      {% for name, pair in metrics.items() %}<label>{{ pair[0] }}<input type="number" name="{{ name }}" value="{{ data.get(name,'') }}" min="{{ 1 if name=='group_size' else 0 }}" max="{{ pair[1] }}" step="{{ '1' if name=='group_size' else 'any' }}"></label>{% endfor %}
+    </div>
+  </section>
+  <section class="bc-card bc-form">
+    <h2>Field notes</h2>
+    <label>What happened on the trip?<textarea name="narrative" rows="7" maxlength="12000">{{ data.get('narrative','') }}</textarea></label>
+    <label>What do you wish you had known?<textarea name="advice" rows="3" maxlength="3000">{{ data.get('advice','') }}</textarea></label>
+  </section>
+  {% for group, fields in notes.items() %}
+  <details class="bc-card">
+    <summary>{{ group }}</summary>
+    <div class="bc-field-grid">
+    {% if loop.first %}
+    <label>Road system<input name="road" maxlength="160" value="{{ data.get('road','') }}"></label>
+    <label>Minimum recommended vehicle<select name="vehicle">{{ options(vehicles, data.vehicle) }}</select></label>
+    <label>Road observation date<input type="date" name="observed" max="{{ today }}" value="{{ data.get('observed','') }}"></label>
+    {% elif loop.index == 2 %}
+    <label>Trail establishment<select name="trail">{{ options(trails, data.trail) }}</select></label>
+    {% endif %}
+    {% for key,label in fields.items() %}<label>{{ label }}<textarea rows="2" name="{{ key }}" maxlength="500">{{ data.get(key,'') }}</textarea></label>{% endfor %}
+    </div>
+  </details>
+  {% endfor %}
+  <details class="bc-card"><summary>Difficulty ratings</summary>
+    <p>Rate each dimension separately. Skip anything you cannot assess.</p>
+    <div class="bc-form">{% for name,scale in scales.items() %}
+      <label>{{ scale[0] }}<select name="{{ name }}"><option value="">Not rated</option>
+        {% for label in scale[1:] %}<option value="{{ loop.index }}" {% if data.get(name)==loop.index %}selected{% endif %}>{{ loop.index }} · {{ label }}</option>{% endfor %}
+      </select></label>
+    {% endfor %}</div>
+  </details>
+  <p>Remove private information and sensitive locations. Photos are added and reviewed separately after submission.</p>
+  <div class="trip-save">
+    <span id="save-status" role="status">{{ 'Draft loaded' if version else 'New draft' }}</span>
+    <button type="submit" name="action" value="save" class="bc-secondary" formnovalidate>Save draft</button>
+    <button type="submit" name="action" value="submit" class="bc-button">Submit for review</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='backcountry_reports.js') }}"></script>{% endblock %}

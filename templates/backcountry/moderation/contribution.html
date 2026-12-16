@@ -10,8 +10,9 @@
 </section>
 {% endif %}
 {% if visible %}
+  {% if item.kind == 'trip' %}<p><a class="bc-button" href="{{ url_for('reports.manage', key=edition.report_id) }}">Manage report and photos</a></p>{% endif %}
   {{ previous(revisions) }}
-  {% if item.state in editable and (item.kind in fields or item.state == 'changes_requested') %}
+  {% if item.state in editable and (item.kind in fields or (item.kind in flags and item.state == 'changes_requested')) %}
   <form method="post" class="bc-card bc-form">
     <h2>New revision</h2>
     {{ version(item) }}<input type="hidden" name="destination_version" value="{{ item.destination.version }}">
