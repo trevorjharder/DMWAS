@@ -1,5 +1,7 @@
 # Backcountry Hub risk register
 
+Phase 05 shares private storage with reports. Verify bucket isolation, backups, cleanup scheduling and orphan reconciliation after interrupted writes. A track can disclose a home or sensitive location even without timestamps and names. Review visible geometry and selected waypoints before approval. Suppression blocks subsequent downloads but cannot revoke prior copies. Load-test concurrent parsing and storage outages on Testing before broad access.
+
 Phase 04 uses a private S3-compatible bucket on deployed services. Before hosted photo acceptance, verify access isolation, object retention and deletion, orphan handling after interrupted writes, restoration with the database and permission to share images. Removing embedded metadata does not remove identifiable people or visible location clues. Review each image and credit independently. Production remains subject to the Society’s governance decisions.
 
 The initial risks reflect Phase 00 discovery. Role names identify proposed owners for confirmation by the Society.

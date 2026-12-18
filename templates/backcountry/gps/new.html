@@ -1,0 +1,10 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+<p>Describe a recognizable approach. Add individual tracks after the route is approved.</p>
+<form method="post" class="bc-form bc-card">{{ csrf() }}
+<label>Route name<input name="name" maxlength="160" required></label>
+<label>Travel type<select name="travel" required><option value="">Choose a type</option>{% for type in types %}<option>{{ type }}</option>{% endfor %}</select></label>
+<label>Peaks · choose one or more<select name="peak" multiple size="8" required>{% for m in mountains %}<option value="{{ m.id }}" {% if request.args.peak==m.id|string %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</select></label>
+<label>Approach and access notes<textarea name="description" rows="6" maxlength="3000" required></textarea></label>
+<button class="bc-button">Submit route for review</button></form>
+{% endblock %}

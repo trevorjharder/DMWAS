@@ -13,7 +13,8 @@ ROLES = {"geographic_editor": "Geographic editor", "moderator": "Moderator",
 FIELDS = {"description": "Overview", "access_notes": "Access notes"}
 FLAGS = {"flag": "Report a concern", "removal": "Request removal"}
 TRIPS = {"trip": "Trip report", "photo": "Trip photograph", "comment": "Discussion", "trip_flag": "Report concern"}
-KINDS = {**FIELDS, **FLAGS, **TRIPS}
+GPS = {"route": "Route", "track": "GPS track", "gps_flag": "Route concern"}
+KINDS = {**FIELDS, **FLAGS, **TRIPS, **GPS}
 LEVELS = {"public": "Public", "members": "Active members", "restricted": "Restricted",
           "confidential": "Confidential"}
 STATES = {"draft": "Draft", "pending": "Pending", "under_review": "Under review",
@@ -58,12 +59,13 @@ class Submission(db.Model):
     destination = db.relationship(Destination)
     __mapper_args__ = {"version_id_col": version}
     __table_args__ = (
-        db.CheckConstraint("kind IN ('description','access_notes','flag','removal','trip','photo','comment','trip_flag')",
+        db.CheckConstraint("kind IN ('description','access_notes','flag','removal','trip','photo','comment','trip_flag',"
+                           "'route','track','gps_flag')",
                            name="ck_bc_kind"),
         db.CheckConstraint("state IN ('draft','pending','under_review','changes_requested','approved',"
                            "'rejected','withdrawn','suspended','archived')", name="ck_bc_state"),
         db.CheckConstraint("number > 0 AND (published_number IS NULL OR "
-                           "(kind IN ('description','access_notes','trip','photo','comment') "
+                           "(kind IN ('description','access_notes','trip','photo','comment','route','track') "
                            "AND published_number BETWEEN 1 AND number))",
                            name="ck_bc_published_number"),
         db.Index("ix_bc_review_queue", "kind", "state", "updated_at"),
@@ -123,6 +125,8 @@ def review_kinds(roles):
     kinds = set()
     if "geographic_editor" in roles:
         kinds.update(FIELDS)
+        if current_app.config["BACKCOUNTRY_GPS_ENABLED"]:
+            kinds.update(GPS)
     if "moderator" in roles or "geographic_editor" in roles:
         kinds.update(FLAGS)
     if "moderator" in roles and current_app.config["BACKCOUNTRY_REPORTS_ENABLED"]:
@@ -184,7 +188,7 @@ def detach_member(user_id):
     for item in rows:
         if item.author_id == user_id:
             item.author_id = None
-            if item.state in (*OPEN, "draft") and item.kind not in (*FLAGS, "trip_flag"):
+            if item.state in (*OPEN, "draft") and item.kind not in (*FLAGS, "trip_flag", "gps_flag"):
                 item.state = "approved" if item.published_number else "withdrawn"
                 item.assignee_id = None
             record("author_detached", item=item)

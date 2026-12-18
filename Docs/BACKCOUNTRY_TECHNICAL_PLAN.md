@@ -1,5 +1,9 @@
 # Backcountry Hub technical plan
 
+## Phase 05 implementation
+
+Uploads run in a child Python process with a 45-second wall timeout. Linux also limits address space to 512 MiB and CPU time to 30 seconds. The request waits for parsing. There is no durable job queue. Limits are 20 MiB, 100,000 positions including waypoints, 500 segments and 500 waypoints. Source XML is discarded. Private JSON retains timing for preview statistics. Submission replaces the object with trimmed geometry, selected waypoints and no timestamps. Authenticated GPX and KML exports are generated on demand. Preview and profile use local canvases. Explore requests at most 40 simplified tracks per viewport.
+
 This Phase 00 proposal implements the decisions recorded in the [Backcountry Hub PRD v1.0](BACKCOUNTRY_HUB_PRD.md) through the existing DMWAS Flask application. Product decisions follow the PRD. Schema, route shapes, resource limits and provider choices below are proposals pending the relevant acceptance gates.
 
 ## Application and API

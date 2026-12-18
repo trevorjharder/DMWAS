@@ -1,0 +1,5 @@
+<dl class="bc-facts">
+{% for key,label,unit in [('distance_km','Distance','km'),('minimum_m','Low','m'),('maximum_m','High','m'),('gain_m','Gain','m'),('loss_m','Loss','m'),('duration_minutes','Recorded time','min'),('segments','Segments',''),('points','Points','')] %}
+<div><dt>{{ label }}</dt><dd>{{ (track.stats[key]|string ~ ' ' ~ unit) if track.stats[key] is not none else 'Unknown' }}</dd></div>
+{% endfor %}
+</dl>

@@ -99,6 +99,14 @@ Local Edge at 390 px started a report from a peak, autosaved it, reloaded it and
 
 On disposable PostgreSQL 18 with SSL, the original date constraint used a reserved word. The corrected migration upgraded from `13bcda031f06` to `24bcda041f07` and passed the schema check. Concurrent claims and approvals each returned one success and one conflict. The rating filter found the published trip. Downgrade preserved the prior ascent and re-upgrade passed the schema check. The temporary cluster was removed. Hosted object storage, MAIN and owner acceptance still need verification.
 
+## Phase 05 verification
+
+Local isolated runs passed all 215 existing tests and 10 GPS tests. The final focused run repeated the GPS and report modules together (14 passed). GPS coverage includes malformed, oversized and external XML content, missing measurements, segment separation, sanitized conversions, trimming, retry, cleanup, private previews, independent approval, representative choice, access expiry, suppression, report links, road links and duplicate merges.
+
+A temporary SSL PostgreSQL 18 database passed upgrade, concurrent review claims and approvals, downgrade, re-upgrade and schema comparison. Headless Edge used synthetic members and private local objects. At 390 px the member proposed a route, uploaded and trimmed a track. At 1440 px an administrator reviewed the items and opened the published profile. The planned dotted layer appeared on Explore and disappeared when unchecked. External map services were blocked during this test.
+
+On Testing, repeat with separate accounts and a non-sensitive multipart track. Check private bucket access, waypoint removal, a cancelled preview, both downloaded formats, missing elevation, a linked report and access revocation on a secondary peak. Confirm planned labels and legend against actual map tiles. Verify cleanup, recovery and concurrent uploads before release.
+
 ## Functional and negative scenarios
 
 | Phase | Automated coverage | Manual or integration acceptance |

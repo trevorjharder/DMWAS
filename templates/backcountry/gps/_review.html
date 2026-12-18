@@ -1,0 +1,7 @@
+<section class="bc-card"><h2>{{ gps_route.name }} · {{ gps_route.travel }}</h2>
+<p>{{ gps_route.peaks|map(attribute='name')|join(' · ') }}</p><p>{{ gps_route.description }}</p>
+{% if gps_track %}<p>{{ gps_track.origin }} · {{ gps_track.credit }} · {{ gps_track.day or 'Date unknown' }}</p>
+{% if gps_track.submission.state in ['pending','under_review','approved'] %}<a href="{{ url_for('gps.track_detail',key=gps_track.id) }}">Inspect geometry and waypoints</a>{% endif %}
+{% endif %}
+{% if item.kind=='gps_flag' %}<a href="{{ url_for('moderation.review',item_id=gps_track.submission_id if gps_track else gps_route.id) }}">Review flagged content</a>{% endif %}
+</section>

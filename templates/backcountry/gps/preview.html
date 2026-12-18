@@ -1,0 +1,17 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+<p>Private preview · {{ track.route.name }}. Trim points from either end and check the result before submitting. Waypoints are excluded unless you select them.</p>
+{% include "backcountry/gps/_geometry.html" %}
+<form class="bc-form bc-card" method="post">{{ csrf() }}
+<label>Track title<input name="title" required maxlength="160"></label>
+<div class="bc-field-grid">
+<label>Origin<select name="origin" required><option value="">Choose origin</option>{% for origin in origins %}<option>{{ origin }}</option>{% endfor %}</select></label>
+<label>Travel date, if known<input type="date" name="day"></label>
+<label>Credit<input name="credit" maxlength="120" required></label></div>
+<div class="bc-field-grid">{% for name in ['start','end'] %}<label>Remove points from {{ name }}<input type="number" name="{{ name }}" min="0" max="{{ track.stats.points-2 }}" value="0"></label>{% endfor %}</div>
+{% for p in data.marks %}<label class="bc-check"><input type="checkbox" name="keep" value="{{ loop.index0 }}">Include waypoint {{ loop.index }} · {{ p[1] }}, {{ p[0] }}</label>{% endfor %}
+<p>Classify edited recordings as modified. Names, timestamps and other source metadata are removed. Conversion can lose format-specific attributes.</p>
+<label class="bc-check"><input type="checkbox" name="rights" value="yes" required>I have permission to share this track and have removed private locations.</label>
+<button class="bc-button" name="action" value="submit">Submit for independent review</button></form>
+<form method="post">{{ csrf() }}<button name="action" value="discard" class="bc-secondary">Discard private preview</button></form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+<p><strong>{{ route.travel }}</strong> · {% for peak in route.peaks %}<a href="{{ url_for('backcountry.mountain',slug=peak.slug) }}">{{ peak.name }}</a> {% endfor %}</p>
+<p class="bc-review-text">{{ route.description }}</p>
+<form method="post" class="bc-actions">{{ csrf() }}<button class="bc-secondary" name="action" value="{{ 'unsave' if saved else 'save' }}">{{ 'Remove from saved' if saved else 'Save route' }}</button><a class="bc-button" href="#upload">Add GPS track</a></form>
+{% for road in roads %}<p>Road approach · <a href="{{ url_for('.detail',route_id=road.id) }}">{{ road.name }}</a></p>{% endfor %}
+<h2>GPS tracks</h2>
+{% for track in paths %}<article class="bc-card">
+{% if track.representative %}<strong>Representative track</strong>{% endif %}
+<h3><a href="{{ url_for('.track_detail',key=track.id) }}">{{ track.title }} · {{ track.origin }}{% if track.origin=='Planned' %} · Unconfirmed{% endif %} · {{ track.day or 'Undated' }} · {{ track.credit }}</a></h3>
+{% include "backcountry/gps/_stats.html" %}
+{% if editor and not track.representative %}<form method="post">{{ csrf() }}<input type="hidden" name="track" value="{{ track.id }}"><button class="bc-secondary" name="action" value="representative">Select as representative</button></form>{% endif %}
+</article>{% else %}<p>No approved tracks yet.</p>{% endfor %}
+<section class="bc-card" id="upload"><h2>Add a GPS track</h2>
+{% if ready %}<p>One GPX or KML file, up to 20 MiB and 100,000 points. The first preview is private.</p>
+<form method="post" class="bc-form" enctype="multipart/form-data" action="{{ url_for('.upload',route_id=route.id) }}">{{ csrf() }}
+<input type="hidden" name="token" value="{{ token }}"><label>Track file<input name="file" type="file" accept=".gpx,.kml" required></label>
+<button class="bc-button">Preview track</button></form>
+{% else %}<p>Private GPS storage is not configured on this service.</p>{% endif %}</section>
+{% if reports_enabled %}<h2>Trip reports and dated observations</h2>
+{% for entry in history %}<p><a href="{{ url_for('reports.detail',key=entry.report_id) }}">{{ entry.title }}</a> · {{ entry.start }}</p>{% else %}<p>No linked reports yet.</p>{% endfor %}
+<a href="{{ url_for('reports.new', route_id=route.id) }}">Write a trip report</a>{% endif %}
+<details><summary>Report a concern</summary><form method="post" class="bc-form">{{ csrf() }}
+<label>Content<select name="track"><option value="">Route</option>{% for t in paths %}<option value="{{ t.id }}">{{ t.origin }} · {{ t.credit }} · {{ t.day or 'Undated' }}</option>{% endfor %}</select></label>
+<label>Reason<textarea name="reason" required maxlength="1500"></textarea></label><button class="bc-secondary" name="action" value="flag">Send to reviewers</button></form></details>
+{% if editor %}<details><summary>Geographic editor tools</summary>
+{% if route.travel!='Road access' %}
+<form method="post" class="bc-form bc-card">{{ csrf() }}<label>Road approach<select name="other" required>{% for r in choices if r.travel=='Road access' %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+<div class="bc-actions"><button class="bc-secondary" name="action" value="road">Link road</button><button class="bc-secondary" name="action" value="unlink">Unlink road</button></div></form>{% endif %}
+<form method="post" class="bc-form bc-card">{{ csrf() }}
+<label>Merge into<select name="other" required><option value="">Choose duplicate</option>{% for r in choices if r.travel==route.travel %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+<label class="bc-check"><input type="checkbox" name="confirm" value="yes" required>These routes describe the same approach. Move contributions to the selected route.</label>
+<button class="bc-secondary" name="action" value="merge">Merge duplicate</button></form></details>{% endif %}
+{% endblock %}

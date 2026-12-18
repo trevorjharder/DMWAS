@@ -15,6 +15,7 @@ from .moderation import (
 )
 from .routes import PAGE_SIZE, page_number, public_mountains
 from .reports import TRIPS, available_submissions, review_context
+from .gps import GPS, gps_scope, gps_context
 
 
 bp = Blueprint("moderation", __name__, url_prefix="/member/backcountry")
@@ -114,11 +115,11 @@ def review_query():
                                                    Restriction.audience == "confidential"))
         else:
             query = query.where(Submission.destination_id.in_(visible_ids()))
-    return available_submissions(query)
+    return gps_scope(available_submissions(query))
 
 
 def owned_query():
-    return available_submissions(db.select(Submission).where(Submission.author_id == g.current_user.id))
+    return gps_scope(available_submissions(db.select(Submission).where(Submission.author_id == g.current_user.id)))
 
 
 def fetch(query, item_id):
@@ -196,7 +197,7 @@ def contribution(item_id):
     item = fetch(owned_query(), item_id)
     visible = can_view(item)
     if request.method == "GET":
-        return page("contribution", KINDS[item.kind], visible=visible, **history(item), **review_context(item))
+        return page("contribution", KINDS[item.kind], visible=visible, **history(item), **review_context(item), **gps_context(item))
     action = request.form.get("action")
     if action == "acknowledge":
         item.unread = False
@@ -208,7 +209,7 @@ def contribution(item_id):
         item.state, item.assignee_id = "withdrawn", None
         record("withdrawn", item=item)
     elif action in ("draft", "submit"):
-        if item.kind in TRIPS:
+        if item.kind in TRIPS or item.kind in GPS:
             abort(400)
         if not visible:
             abort(404)
@@ -224,7 +225,7 @@ def contribution(item_id):
 
 
 def unpublish(item):
-    if item.kind in TRIPS:
+    if item.kind in TRIPS or item.kind in GPS:
         item.published_number = None
         return
     lock_region()
@@ -247,15 +248,15 @@ def queue():
     elif view == "assigned":
         query = query.where(Submission.assignee_id == g.current_user.id, Submission.state == "under_review")
     elif view == "concerns":
-        query = query.where(Submission.kind.in_((*FLAGS, "trip_flag")), Submission.state.in_(OPEN))
+        query = query.where(Submission.kind.in_((*FLAGS, "trip_flag", "gps_flag")), Submission.state.in_(OPEN))
     elif view != "all":
         abort(400)
-    query = query.order_by(Submission.kind.in_((*FLAGS, "trip_flag")).desc(), Submission.updated_at, Submission.id)
+    query = query.order_by(Submission.kind.in_((*FLAGS, "trip_flag", "gps_flag")).desc(), Submission.updated_at, Submission.id)
     return page("list", "Review queue", view=view, reviewing=True, **paginate(query))
 
 
 def approve(item, revision):
-    if item.kind in ("trip", "photo", "comment"):
+    if item.kind in ("trip", "photo", "comment", "route", "track"):
         item.state, item.published_number = "approved", item.number
         return
     if item.kind not in FIELDS:
@@ -293,7 +294,7 @@ def change_visibility(mountain, audience, suppressed, reason, action):
 def review(item_id):
     item = fetch(review_query(), item_id)
     if request.method == "GET":
-        return page("review", KINDS[item.kind], **history(item, reviewer=True), **review_context(item))
+        return page("review", KINDS[item.kind], **history(item, reviewer=True), **review_context(item), **gps_context(item))
     action = request.form.get("action")
     actor = g.current_user.id
     feedback = None
@@ -342,11 +343,11 @@ def review(item_id):
             feedback = required("feedback", 1500)
             if action == "approve":
                 approve(item, db.session.get(Revision, (item.id, item.number)))
-            elif action == "request_changes" and item.kind not in ("photo", "comment", "trip_flag"):
+            elif action == "request_changes" and item.kind not in ("photo", "comment", "trip_flag", *GPS):
                 item.state = "changes_requested"
             elif action == "reject":
                 item.state = "rejected"
-            elif action == "resolve" and item.kind == "trip_flag":
+            elif action == "resolve" and item.kind in ("trip_flag", "gps_flag"):
                 item.state = "archived"
             elif action in ("resolve", "suppress") and item.kind in FLAGS:
                 if action == "suppress":

@@ -1,0 +1,11 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+<p><strong>{{ track.origin }}{% if track.origin=='Planned' %} · Unconfirmed itinerary{% endif %}</strong> · {{ track.credit }} · {{ track.day or 'Date unknown' }}</p>
+{% if track.submission_id and track.submission.published_number %}
+<div class="bc-actions">{% for fmt in ['gpx','kml'] %}<a class="bc-secondary" href="{{ url_for('.download',key=track.id,fmt=fmt) }}">Download {{ fmt|upper }}</a>{% endfor %}</div>
+<p>Exports omit original metadata and timestamps. Previously downloaded copies cannot be recalled.</p>
+{% endif %}
+{% include "backcountry/gps/_geometry.html" %}
+{% for p in data.marks %}<p>Waypoint {{ loop.index }} · {{ p[1] }}, {{ p[0] }}</p>{% endfor %}
+<a href="{{ url_for('.detail',route_id=track.route_id) }}">Back to route</a>
+{% endblock %}

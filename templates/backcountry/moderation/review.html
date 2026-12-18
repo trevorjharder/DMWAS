@@ -18,6 +18,7 @@
   {% if part and part.parent_id %}<p>Related submission <a href="{{ url_for('.review', item_id=part.parent_id) }}">#{{ part.parent_id }}</a></p>{% endif %}
   {% if item.kind != 'trip' %}<p><a href="{{ url_for('.review', item_id=edition.report.submission_id) }}">Review the report</a></p>{% endif %}
 {% endif %}
+{% if gps_route %}{% include "backcountry/gps/_review.html" %}{% endif %}
 {{ previous(revisions) }}
 {% if item.state in ('pending', 'under_review') %}
 <section class="bc-card">
@@ -42,9 +43,9 @@
   <div class="bc-actions">
     {% if item.kind in fields %}
       {% if item.destination.version == revisions[0].destination_version %}<button class="bc-button" name="action" value="approve">Approve and publish</button>{% endif %}
-    {% elif item.kind in ('trip', 'photo', 'comment') %}
+    {% elif item.kind in ('trip', 'photo', 'comment', 'route', 'track') %}
       <button class="bc-button" name="action" value="approve">Approve {{ kinds[item.kind]|lower }}</button>
-    {% elif item.kind == 'trip_flag' %}
+    {% elif item.kind in ('trip_flag','gps_flag') %}
       <button class="bc-button" name="action" value="resolve">Resolve concern</button>
     {% else %}
       <button class="bc-button" name="action" value="resolve">Resolve concern</button>

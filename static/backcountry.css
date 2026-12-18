@@ -8,6 +8,11 @@
   color: var(--bc-ink);
 }
 
+#gps-view canvas { width: 100%; height: auto; display: block; background: #edf4ef; border-radius: .65rem; }
+.gps-legend { padding: .7rem 1rem; }
+.gps-legend summary { cursor: pointer; font-weight: bold; }
+.gps-legend p { margin: .4rem 0; font-size: .9rem; }
+
 .trip-shell {
   max-width: 55rem;
   overflow-wrap: anywhere;

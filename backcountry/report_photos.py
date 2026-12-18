@@ -54,13 +54,14 @@ def client():
                                       retries={"total_max_attempts": 2}))
 
 
-def storage(action, key, data=None):
+def storage(action, key, data=None, *, gps=False):
+    unavailable = "Private GPS storage is unavailable." if gps else "Private photo storage is unavailable."
     if not configured():
-        abort(503, description="Private photo storage is unavailable.")
+        abort(503, description=unavailable)
     local = current_app.config.get("BACKCOUNTRY_PHOTO_LOCAL_DIR")
     try:
         if local:
-            path = Path(local) / key
+            path = Path(local) / ("gps" if gps else "") / key
             if action == "save":
                 path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                 path.write_bytes(data)
@@ -69,16 +70,17 @@ def storage(action, key, data=None):
             else:
                 return path.read_bytes()
         else:
-            args = {"Bucket": setting("BUCKET"), "Key": "reports/" + key}
+            args = {"Bucket": setting("BUCKET"), "Key": ("gps/" if gps else "reports/") + key}
             if action == "save":
-                client().put_object(**args, Body=data, ContentType="image/jpeg", CacheControl="private, no-store")
+                client().put_object(**args, Body=data, ContentType="application/json" if gps else "image/jpeg",
+                                    CacheControl="private, no-store")
             elif action == "delete":
                 client().delete_object(**args)
             else:
                 stream = client().get_object(**args)["Body"]
                 try:
-                    return stream.read(MAX_DERIVATIVE + 1)
+                    return stream.read((20 * 1024**2 if gps else MAX_DERIVATIVE) + 1)
                 finally:
                     stream.close()
     except (OSError, BotoCoreError, ClientError):
-        abort(503, description="Private photo storage is unavailable.")
+        abort(503, description=unavailable)

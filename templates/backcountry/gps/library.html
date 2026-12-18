@@ -1,0 +1,11 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+{% if pending %}<section class="bc-card"><h2>Private previews</h2>
+{% for t in pending %}<p><a href="{{ url_for('.preview',key=t.id) }}">{{ t.route.name }} · {{ t.stats.points }} points</a></p>{% endfor %}</section>{% endif %}
+<form class="bc-filters">{% if request.args.saved %}<input type="hidden" name="saved" value="1">{% endif %}
+<label>Route name<input name="q" type="search" value="{{ request.args.q }}" maxlength="160"></label><button class="bc-secondary">Search</button></form>
+<ul class="bc-review-list">{% for r in rows %}<li><div><strong>{{ r.travel }}</strong>
+<h2><a href="{{ url_for('.detail',route_id=r.id) }}">{{ r.name }}</a></h2>
+{{ r.peaks|map(attribute='name')|join(' · ') }}</div></li>{% else %}<li>No approved routes in this view.</li>{% endfor %}</ul>
+<nav class="bc-actions">{% if number>1 %}<a href="?{{ dict(request.args,page=number-1)|urlencode }}">Previous</a>{% endif %}{% if more %}<a href="?{{ dict(request.args,page=number+1)|urlencode }}">Next</a>{% endif %}</nav>
+{% endblock %}

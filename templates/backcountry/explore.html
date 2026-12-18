@@ -40,6 +40,13 @@
                 aria-controls="mountain-map" hidden>Fullscreen</button>
       </div>
     </div>
+    {% if gps_enabled and moderation.contributor %}
+    <details class="gps-legend"><summary>GPS route layers</summary>
+      <label><input id="gps-overlay" type="checkbox" data-url="{{ url_for('gps.overlay') }}"> Show approved tracks</label>
+      <p>Green hiking · dashed green off-trail · orange scrambling · red mountaineering · grey roads · blue winter · purple traverse. Dotted lines indicate planned, unconfirmed paths.</p>
+      <p id="gps-layer-status" role="status"></p>
+    </details>
+    {% endif %}
     <div id="mountain-map" class="bc-map" aria-label="Map of published mountains" aria-describedby="mountain-map-status"
          data-boundary="{{ url_for('.boundary_api') }}"
          {% if map_bounds %}data-peak-bounds="{{ map_bounds|tojson }}"{% endif %}

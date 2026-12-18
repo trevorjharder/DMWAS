@@ -83,6 +83,14 @@ Recheck versions and service identity when the database deployment changes. [Pos
 3. Enable geography, moderation and reports on the Testing web service. Enable personal recreation for ascent integration. As a synthetic adult member, open **Trip reports → Write a trip report**. Try two peaks with different outcomes, reload a draft, submit and upload a test photograph. Using a separate moderator, approve the report first. Check that the photograph stays private until its separate approval. Confirm the public count, both profile links, expiry, withdrawal and geographic suppression from separate sessions.
 4. Turn the reports flag off to close the routes and queue entries while retaining records. Keep the new schema and code together. Downgrade deletes report data and associated review history and does not remove bucket objects. A live downgrade needs separate authorization and verified database and object backups. Confirm retention, attribution, licence, storage residency and restore policy before a real pilot.
 
+## Phase 05 rollout
+
+1. Use Testing (MAIN). Back up the database and verify restoration. Keep `BACKCOUNTRY_GPS_ENABLED=false` while upgrading from `24bcda041f07` to `35bcda051f08`. Verify the migration head before serving the new code.
+2. Complete the Phase 04 private bucket settings. GPS shares the Testing photo credentials and needs private read, write and delete access under `gps/`. Check that anonymous reads and listing fail. Never expose a bucket URL or share credentials with Production. No deployed local disk fallback is supported.
+3. Enable `BACKCOUNTRY_GPS_ENABLED=true` with geographic and moderation features enabled. Enable reports for report linking. Verify the platform request limit permits the 20 MiB file plus multipart overhead. Check worker memory and timeout headroom with representative uploads.
+4. Arrange a periodic `flask --app app gps cleanup` run in that environment. Each invocation removes up to 100 unsubmitted previews older than 24 hours. Monitor failures and compare object inventory with database references before removing orphans. Do not apply a blanket expiry to the prefix containing approved tracks.
+5. Run the [acceptance checks](BACKCOUNTRY_TEST_PLAN.md#phase-05-verification). To disable routes, turn off the GPS flag and restart. Keep the schema and objects intact. Downgrade is destructive and requires a recovery plan. Cleanup also requires the feature enabled.
+
 ## Future release workflow
 
 1. Confirm environment and service IDs, private database references, environment-only object keys and worker identity, email sink/allowlist and payment mode. Seed MAIN with synthetic records. Use no production DB or object copy without explicit approval and approved de-identification.

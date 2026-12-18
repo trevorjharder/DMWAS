@@ -1,0 +1,8 @@
+{% extends "backcountry/gps/layout.html" %}
+{% block workspace %}
+<p>{{ edition.title }} · Select an approved route sharing at least one peak with this report.</p>
+{% for r in choices %}<form method="post" class="bc-form bc-card">{{ csrf() }}
+<input type="hidden" name="route" value="{{ r.id }}"><h2>{{ r.name }}</h2>
+<label>Track<select name="track"><option value="">Route only</option>{% for t in paths if t.route_id==r.id %}<option value="{{ t.id }}">{{ t.origin }} · {{ t.credit }} · {{ t.day or 'Undated' }}</option>{% endfor %}</select></label>
+<div class="bc-actions"><button class="bc-button" name="action" value="link">Link selection</button><button class="bc-secondary" name="action" value="upload">Link and upload GPS</button><button class="bc-secondary" name="action" value="unlink">Unlink</button></div>
+</form>{% else %}<p>No matching routes yet.</p>{% endfor %}{% endblock %}

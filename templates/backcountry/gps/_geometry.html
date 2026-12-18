@@ -1,0 +1,10 @@
+{% include "backcountry/gps/_stats.html" %}
+<p>Distance and elevation changes are estimates. Elevation changes under three metres are filtered. Gaps between segments are excluded.</p>
+<div id="gps-view" data-origin="{{ track.origin or '' }}">
+<script type="application/json" id="gps-data">{{ data|tojson }}</script>
+<h2>Track preview</h2>
+<canvas width="940" height="490" aria-label="North-up track geometry with separate segments"></canvas>
+<p id="gps-readout" role="status"></p>
+<h2>Elevation profile</h2>
+<canvas width="940" height="260" aria-label="Elevation in metres over travelled kilometres"></canvas>
+</div>

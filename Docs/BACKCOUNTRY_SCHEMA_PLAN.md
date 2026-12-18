@@ -1,5 +1,9 @@
 # Backcountry Hub schema plan
 
+## Phase 05 implementation
+
+Migration `35bcda051f08` adds route, track and GPS concern kinds to submissions. A route shares its submission ID and joins destinations through `backcountry_route_peak`. Tracks have independent optional submissions, private object keys, summaries, bounds and simplified lines. A partial unique index allows one representative per route. Saves are unique per member and route. Approach links join a foot route to a reusable road route. Report links identify an edition and route with an optional track. Merged route identities remain for audit. Visibility checks cover all associated peaks.
+
 Proposed after Phase 00 inspection. The [PRD](BACKCOUNTRY_HUB_PRD.md) defines the product and the [technical plan](BACKCOUNTRY_TECHNICAL_PLAN.md) covers application policy. Migration review and execution belong to later authorized phases.
 
 ## Existing schema and integration

@@ -23,6 +23,12 @@
   {% endif %}
   <p>Map presence does not grant access. Verify current conditions and restrictions before travelling.</p>
   {% if mountain.attribution %}<p class="bc-muted">Source credit: {{ mountain.attribution }}</p>{% endif %}
+  {% if gps_enabled and moderation.contributor %}
+  <section class="bc-card"><h2>Routes</h2>
+    {% for r in peak_routes %}<p><a href="{{ url_for('gps.detail',route_id=r.id) }}">{{ r.name }}</a> · {{ r.travel }}</p>{% endfor %}
+    <a href="{{ url_for('gps.propose',peak=mountain.id) }}">Propose a route</a>
+  </section>
+  {% endif %}
   {% if reports_enabled %}
   <section class="bc-card">
     <h2>Trip reports ({{ report_count }})</h2>

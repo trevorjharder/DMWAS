@@ -279,6 +279,49 @@
       showStatus();
     }
 
+    const gpsToggle = document.getElementById("gps-overlay");
+    if (gpsToggle) {
+      const group = L.layerGroup().addTo(map);
+      const status = document.getElementById("gps-layer-status");
+      const colors = { Hiking: "#137239", "Off-trail": "#137239", Scrambling: "#c65800",
+        Mountaineering: "#c12226", "Road access": "#51575c", "Winter travel": "#1463cd", Traverse: "#7633a6" };
+      let pending;
+      async function loadTracks() {
+        pending?.abort();
+        group.clearLayers();
+        status.textContent = "";
+        if (!gpsToggle.checked) return;
+        pending = new AbortController();
+        const { signal } = pending;
+        status.textContent = "Loading tracks…";
+        try {
+          const url = new URL(gpsToggle.dataset.url, location.href);
+          url.searchParams.set("bbox", map.getBounds().toBBoxString());
+          const response = await fetch(url, { signal, cache: "no-store" });
+          if (!response.ok) throw Error();
+          const data = await response.json();
+          if (signal.aborted) return;
+          for (const track of data.tracks) {
+            const planned = track.origin === "Planned";
+            const label = [track.name, track.travel, planned ? "Planned · Unconfirmed" : track.origin].join(" · ");
+            const link = document.createElement("a");
+            link.href = track.url;
+            link.textContent = label;
+            L.polyline(track.lines.map(line => line.map(([lon, lat]) => [lat, lon])), {
+              color: colors[track.travel], weight: 5,
+              dashArray: planned ? "1 9" : track.travel === "Off-trail" ? "12 8" : null
+            }).bindPopup(link).addTo(group);
+          }
+          status.textContent = data.tracks.length + (data.tracks.length === 1 ? " track" : " tracks") +
+            (data.truncated ? " · Zoom in for more" : "");
+        } catch {
+          if (!signal.aborted) status.textContent = "Tracks unavailable. Try again.";
+        }
+      }
+      gpsToggle.addEventListener("change", loadTracks);
+      map.on("moveend", loadTracks);
+      loadTracks();
+    }
     map.on("moveend", () => {
       clearTimeout(delay);
       delay = setTimeout(loadMountains, 180);

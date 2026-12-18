@@ -10,6 +10,13 @@
 {% block journal %}
 {% set owner = edition.report.author_id == current_user.id %}
 {% include "backcountry/reports/_story.html" %}
+{% if gps_enabled %}
+<section class="bc-card"><h2>Routes and GPS</h2>
+{% for r,key in route_links %}<p><a href="{{ url_for('gps.detail',route_id=r.id) }}">{{ r.name }}</a>
+{% if key %} · <a href="{{ url_for('gps.track_detail',key=key) }}">View track</a>{% endif %}</p>{% endfor %}
+{% if owner %}<a href="{{ url_for('gps.link_report',edition_id=edition.id) }}">Link routes and upload GPS</a>{% endif %}
+</section>
+{% endif %}
 {% for photo in photos %}
 <figure class="trip-photo"><img loading="lazy" src="{{ url_for('.photo', part_id=photo.submission_id) }}" alt="{{ bodies[photo.submission_id] }}"><figcaption>{{ bodies[photo.submission_id] }} · {{ photo.credit }}</figcaption>
 {{ message('Report this photo','trip_flag',photo.submission_id) }}</figure>

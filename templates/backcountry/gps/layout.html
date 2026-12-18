@@ -1,0 +1,16 @@
+{% extends "backcountry/layout.html" %}
+{% from "backcountry/_parts.html" import csrf with context %}
+{% block content %}
+<section class="bc-shell trip-shell">
+  <nav class="bc-actions" aria-label="Route tools">
+    <a href="{{ url_for('backcountry.explore') }}">Explore map</a>
+    <a href="{{ url_for('.library') }}">Routes</a>
+    <a href="{{ url_for('.library', saved=1) }}">Saved routes</a>
+    <a class="bc-button" href="{{ url_for('.propose') }}">Propose a route</a>
+  </nav>
+  <header class="bc-header"><p>Backcountry · Route library</p><h1>{{ title }}</h1></header>
+  {% block workspace %}{% endblock %}
+  <p class="bc-muted">Routes are member contributions. Check access and current conditions before travel. A line on a map does not establish permission or safety.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='gps.js') }}"></script>{% endblock %}

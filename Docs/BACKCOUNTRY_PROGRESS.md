@@ -8,8 +8,8 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 | 1 | 01 Geographic foundation | Deployed to MAIN. Public catalogue verified. | All 157 island peak coordinates matched the approved snapshot. See the Phase 02 deployment checks below. |
 | 1 | 02 Peak bagging | Accepted on December 15, 2026. | The owner confirmed signed-in testing and authorized Phase 03 after the MAIN checks below. |
 | 2 Community knowledge | 03 Moderation foundation | Accepted December 15, 2026. | MAIN and GitHub main matched `819df48`. CI passed. Read-only inspection confirmed schema `13bcda031f06`. The owner authorized Phase 04. |
-| 2 | 04 Trip reports | Implemented locally. MAIN and owner acceptance pending. | Multi-peak reports, unsuccessful outcomes, independent photo and discussion review, profile links and private drafts tested. |
-| 2 | 05 GPS library | Not started | Safe parsing, missing-data semantics, disconnected segments, protected downloads and planned styling. |
+| 2 | 04 Trip reports | Deployed to Testing (MAIN) through 77ec158. | Includes the Explore prompt after saving an ascent. Private photo storage verification remains open. |
+| 2 | 05 GPS library | Implemented locally behind a disabled flag. | [Local verification](BACKCOUNTRY_TEST_PLAN.md#phase-05-verification) and [Testing checklist](BACKCOUNTRY_DEPLOYMENT.md#phase-05-rollout). Hosted acceptance pending. |
 | 2 | 06 Conditions/advisories | Not started | Risk-appropriate review, dates, public advisories and redaction. |
 | 3 Backcountry planning | 07 Personal planner | Not started | Separate totals, geometry gaps, authorized exports and private plan access. |
 | 3 | 08 Collaboration | Not started | Scoped collaboration, version conflicts, single proposal conversion and own-ascent confirmation. |
@@ -27,9 +27,13 @@ PRD v1.0 defines the [roadmap and acceptance gates](BACKCOUNTRY_HUB_PRD.md#14-im
 - Phase 00 involved documentation and read-only inspection, including isolated local tests. No dataset import, feature changes, migrations, dependency installation, provisioning, production data access, push or deployment occurred. [Risk register](BACKCOUNTRY_RISK_REGISTER.md)
 - The owner authorized Phase 01. Dataset reuse and recovery remain release dependencies.
 
+## Phase 05 record
+
+The owner authorized the GPS library after the Phase 04 deployment. Members can propose routes, upload tracks, trim private previews, select waypoints, save routes, flag concerns and link approved routes to published reports. Geographic editors review routes and tracks independently, choose representative tracks, link roads and merge duplicates. Explore shows optional simplified paths. Full geometry and downloads require renewed access checks. No deployment or hosted configuration changes were made for this phase.
+
 ## Phase 04 record
 
-Local implementation and [verification](BACKCOUNTRY_TEST_PLAN.md#phase-04-verification) covered 214 passing tests across runs. One process had loaded the old date column before the migration fix. Its failing upgrade check passed in a fresh process. The four report tests passed again after the peak and outcome filter fix. PostgreSQL migration and concurrency checks and Edge desktop and mobile workflows passed. Testing is still on Phase 03 and its private photo settings are incomplete. No hosted changes were made. Follow the [rollout checklist](BACKCOUNTRY_DEPLOYMENT.md#phase-04-rollout) before acceptance.
+Local implementation and [verification](BACKCOUNTRY_TEST_PLAN.md#phase-04-verification) covered 214 passing tests across runs. PostgreSQL migration and concurrency checks and Edge desktop and mobile workflows passed. Testing subsequently reached migration `24bcda041f07` with the report features enabled. CI passed for `77ec158`. Complete the private storage checks in the [rollout checklist](BACKCOUNTRY_DEPLOYMENT.md#phase-04-rollout) before hosted media acceptance.
 
 ### Original plan
 

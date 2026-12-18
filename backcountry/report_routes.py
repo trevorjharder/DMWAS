@@ -14,6 +14,7 @@ from extensions import db
 from . import report_photos
 from .catalogue import optional_text
 from .geography import REGION_SLUG
+from .gps import report_links, routes, enabled as gps_enabled
 from .models import BackcountryRegion, Destination, utc_now
 from .moderation import Revision, Submission, eligible, record
 from .moderation_routes import check_version, paginate, required
@@ -116,6 +117,10 @@ def new():
         peak = db.first_or_404(public_mountains().where(Destination.id == entry.destination_id))
         day = date(entry.date_year, entry.date_month, entry.date_day).isoformat() if entry.date_precision == "exact" else ""
         data = dict(start=day, peaks=[dict(mountain=peak.id, outcome=OUTCOMES[0], day=day)])
+    elif "route_id" in request.args and gps_enabled():
+        from .gps import Route
+        route = db.first_or_404(routes().where(Route.id == identifier(request.args["route_id"])))
+        data = dict(route=route.name, peaks=[dict(mountain=p.id, outcome="", day="") for p in route.peaks])
     elif "peak" in request.args:
         peak = db.first_or_404(public_mountains().where(Destination.slug == request.args["peak"]))
         data["peaks"] = [dict(mountain=peak.id, outcome="", day="")]
@@ -337,7 +342,7 @@ def detail(key):
     photos = approved_parts(edition, "photo")
     bodies.update(db.session.execute(db.select(Revision.submission_id, Revision.body).where(
         Revision.submission_id.in_([p.submission_id for p in photos]), Revision.number == 1)).all())
-    return page("detail", edition.title, edition=edition, photos=photos,
+    return page("detail", edition.title, edition=edition, photos=photos, route_links=report_links(edition),
                 comments=comments, bodies=bodies, mine=mine, stats=distributions(edition),
                 votes=db.session.scalar(query.filter_by(kind="helpful").with_only_columns(db.func.count(Reaction.user_id))))
 
